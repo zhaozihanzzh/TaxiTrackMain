@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Window</class>
+ <widget class="QMainWindow" name="Window">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>800</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>TaxiTrack</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout">
+    <item>
+     <widget class="QWebEngineView" name="webView" native="true"/>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>800</width>
+     <height>26</height>
+    </rect>
+   </property>
+   <widget class="QMenu" name="menuOpen">
+    <property name="title">
+     <string>区域关联分析</string>
+    </property>
+    <addaction name="actionTrafficBetweenTwoRect"/>
+    <addaction name="actionSingleRectTraffic"/>
+   </widget>
+   <widget class="QMenu" name="menu">
+    <property name="title">
+     <string>通行时间分析</string>
+    </property>
+    <addaction name="actionTravelTimeAnalysis"/>
+   </widget>
+   <widget class="QMenu" name="menu_2">
+    <property name="title">
+     <string>频繁路径分析</string>
+    </property>
+    <addaction name="actionWholeCityFrequencyAnalysis"/>
+    <addaction name="actionRectFrequencyAnalysis"/>
+   </widget>
+   <addaction name="menuOpen"/>
+   <addaction name="menu_2"/>
+   <addaction name="menu"/>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+  <action name="actionTrafficBetweenTwoRect">
+   <property name="text">
+    <string>区域关联分析1</string>
+   </property>
+   <property name="toolTip">
+    <string>指定两个矩形区域，统计在不同的时间段，往来这两个区域之间的车流量的变化。</string>
+   </property>
+  </action>
+  <action name="actionSingleRectTraffic">
+   <property name="text">
+    <string>区域关联分析2</string>
+   </property>
+   <property name="toolTip">
+    <string>指定一个矩形区域，统计往来该矩形区域和其他区域的车流量随时间的变化。</string>
+   </property>
+  </action>
+  <action name="actionTravelTimeAnalysis">
+   <property name="text">
+    <string>通行时间分析</string>
+   </property>
+   <property name="toolTip">
+    <string>给定两个矩形区域A和B，分析在不同的时间段，出租车从A到B的通行时间最短的路径，以及相应的通行时间。</string>
+   </property>
+  </action>
+  <action name="actionWholeCityFrequencyAnalysis">
+   <property name="text">
+    <string>频繁路径分析1</string>
+   </property>
+   <property name="toolTip">
+    <string>一条路径的频繁度可以定义为这条路径上通行的汽车的总数。根据用户给定的参数k，距离参数x，统计在整个城市中，长度超过x的最为频繁的前k个路径。</string>
+   </property>
+  </action>
+  <action name="actionRectFrequencyAnalysis">
+   <property name="text">
+    <string>频繁路径分析2</string>
+   </property>
+   <property name="toolTip">
+    <string>给定两个矩形区域A和B，分析从A到B的最为频繁的前k个通行路径。</string>
+   </property>
+  </action>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>QWebEngineView</class>
+   <extends>QWidget</extends>
+   <header>qwebengineview.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>
