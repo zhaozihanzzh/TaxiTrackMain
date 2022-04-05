@@ -25,17 +25,10 @@ private slots:
 
     void cancel();
     //void on_actionTest_triggered();
-    /*void trafficBetweenTwoRectWin2(float a1longitude, float a1latitude, float a2longitude,
-                                           float a2latitude, float b1longitude,
-                                           float b1latitude, float b2longitude, float b2latitude);*/
     void on_actionTrafficBetweenTwoRect_triggered();
-    void trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
-                                   QtMaterialTextField * a2lon, QtMaterialTextField * a2lat,
-                                   QtMaterialTextField * b1lon, QtMaterialTextField * b1lat,
-                                   QtMaterialTextField * b2lon, QtMaterialTextField * b2lat);
     void on_actionSingleRectTraffic_triggered();
-    void singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
-                               QtMaterialTextField * a2lon, QtMaterialTextField * a2lat);
+    void on_actionRectFrequencyAnalysis_triggered();
+
     void on_actionWholeCityFrequencyAnalysis_triggered();
 private:
     Ui::Window *ui;
@@ -43,5 +36,16 @@ private:
     QStackedLayout *switchArea;
     QtCharts::QChartView *chartView;
     void wholeCityFrequencyAnalysisWin2(QtMaterialTextField *kField, QtMaterialTextField *xField);
+    void trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
+                                   QtMaterialTextField * a2lon, QtMaterialTextField * a2lat,
+                                   QtMaterialTextField * b1lon, QtMaterialTextField * b1lat,
+                                   QtMaterialTextField * b2lon, QtMaterialTextField * b2lat);
+    void singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
+                               QtMaterialTextField * a2lon, QtMaterialTextField * a2lat);
+    void rectFrequencyAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
+                                   QtMaterialTextField * a2lon, QtMaterialTextField * a2lat,
+                                   QtMaterialTextField * b1lon, QtMaterialTextField * b1lat,
+                                   QtMaterialTextField * b2lon, QtMaterialTextField * b2lat,
+                                   QtMaterialTextField *kField);
 };
 #endif // WINDOW_H
