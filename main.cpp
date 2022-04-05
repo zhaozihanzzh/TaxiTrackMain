@@ -3,12 +3,21 @@
 #include <QApplication> // 所有的 qt 类都有一个以其名字命名的头文件
 #include <QWebEngineView>
 #include <QtWebChannel/QtWebChannel>
+#include <cstring>
+
 #include "components/lib/qtmaterialtheme.h"
 #include "components/lib/qtmaterialstyle.h"
+
 const char *TAXI_LOG_PATH = "D:/QtDS/taxi_log_2008_by_id";
+const char *TAXI_MATCH_PATH = "D:/QtDS/TaxiRoadMatch";
+char** nameTable;
 
 int main(int argc, char *argv[]) // c/c++ 入口点
 {
+    // 初始化路名表
+    nameTable = new char*[19000]; // 不小于路的 id 数，如果更换了地图，需要修改
+    memset(nameTable, 0, sizeof(char *) * 19000);
+
     QApplication App(argc, argv); // 这个对象管理的是 Application 层面的资源
     Window window;
     //MainWindow w;

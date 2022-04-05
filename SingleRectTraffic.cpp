@@ -2,7 +2,6 @@
 // 先读原始轨迹文件，得出往来的车辆的起始终止时间；再进行分析，可以只按小时统计，得出车流量随小时的分布；也可以让用户自己指定一个时间段
 // TODO:如果有空，可以把输出的结果显示成统计图
 #include "TrafficBetweenTwoRect.hpp"
-#include "Util.h"
 extern const char *TAXI_LOG_PATH;
 
 namespace SingleRectTraffic {

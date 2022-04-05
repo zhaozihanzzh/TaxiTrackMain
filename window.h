@@ -35,11 +35,13 @@ private slots:
                                    QtMaterialTextField * b2lon, QtMaterialTextField * b2lat);
     void on_actionSingleRectTraffic_triggered();
     void singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
-                                   QtMaterialTextField * a2lon, QtMaterialTextField * a2lat);
+                               QtMaterialTextField * a2lon, QtMaterialTextField * a2lat);
+    void on_actionWholeCityFrequencyAnalysis_triggered();
 private:
     Ui::Window *ui;
     QtMaterialDialog *dialog;
     QStackedLayout *switchArea;
     QtCharts::QChartView *chartView;
+    void wholeCityFrequencyAnalysisWin2(QtMaterialTextField *kField, QtMaterialTextField *xField);
 };
 #endif // WINDOW_H

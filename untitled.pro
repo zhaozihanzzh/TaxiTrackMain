@@ -9,8 +9,11 @@ CONFIG += c++11
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    RectFrequencyAnalysis.cpp \
     SingleRectTraffic.cpp \
     TrafficBetweenTwoRect.cpp \
+    TravelTimeAnalysis.cpp \
+    WholeCityFrequencyAnalysis.cpp \
     components/layouts/qtmaterialsnackbarlayout.cpp \
     components/lib/qtmaterialcheckable.cpp \
     components/lib/qtmaterialcheckable_internal.cpp \
@@ -65,8 +68,14 @@ SOURCES += \
     window.cpp
 
 HEADERS += \
+    Coordinate.hpp \
+    GeographyCalc.hpp \
+    LoadRoadMap.hpp \
+    RectFrequencyAnalysis.hpp \
     SingleRectTraffic.hpp \
     TrafficBetweenTwoRect.hpp \
+    TravelTimeAnalysis.hpp \
+    WholeCityFrequencyAnalysis.hpp \
     components/layouts/qtmaterialsnackbarlayout.h \
     components/layouts/qtmaterialsnackbarlayout_p.h \
     components/lib/qtmaterialcheckable.h \

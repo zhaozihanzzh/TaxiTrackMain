@@ -9,6 +9,9 @@
 #include <QtCharts/QtCharts>
 #include <QtCharts/QBarSeries>
 #include <QtCharts/QBarSet>
+#include <vector>
+#include <QTableWidget>
+#include <queue>
 
 #include "components/qtmaterialdialog.h"
 #include "components/qtmaterialflatbutton.h"
@@ -18,6 +21,12 @@
 
 #include "TrafficBetweenTwoRect.hpp"
 #include "SingleRectTraffic.hpp"
+#include "WholeCityFrequencyAnalysis.hpp"
+
+using std::vector;
+using std::priority_queue;
+
+extern char** nameTable;
 
 Window::Window(QWidget *parent)
     : QMainWindow(parent) // 基类构造函数
@@ -145,17 +154,6 @@ void Window::on_actionTrafficBetweenTwoRect_triggered()
     dialog->showDialog();
     //dialog->raise();
     //dialog->activateWindow();
-    // DEBUG:
-    a1lon->setText("116.35");
-    a1lat->setText("39.91");
-    a2lon->setText("116.4");
-    a2lat->setText("39.8");
-    b1lon->setText("116.45");
-    b1lat->setText("39.9");
-    b2lon->setText("116.5");
-    b2lat->setText("39.8");
-    trafficBetweenTwoRectWin2(a1lon, a1lat, a2lon, a2lat, b1lon, b1lat, b2lon, b2lat);
-
 }
 
 void Window::trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
@@ -656,6 +654,177 @@ void Window::singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTextFi
             chartView->setRenderHint(QPainter::Antialiasing);
             delete[] result;
         });
+        buttons->setAlignment(Qt::AlignRight);
+        layout->addLayout(buttons);
+        dialog->setWindowLayout(layout);
+
+        // 显示
+        dialog->show();
+        dialog->showDialog();
+    }
+}
+
+void Window::on_actionWholeCityFrequencyAnalysis_triggered()
+{
+    dialog = new QtMaterialDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setStyleSheet(QString::fromLocal8Bit("QLabel{font-family:微软雅黑;}"));
+    //dialog->setWindowModality(Qt::WindowModality::WindowModal);
+    QVBoxLayout *layout = new QVBoxLayout();
+    layout->setContentsMargins(20, 20, 20, 20);
+
+    // 以下是对话框内容
+    QLabel *title = new QLabel(QString::fromLocal8Bit("频繁路径分析1"));
+    title->setStyleSheet(QString::fromLocal8Bit("QLabel{font:bold;font-family:微软雅黑;font:24px;}"));//color:rgb(00,150,136);//009688 绿色
+    layout->addWidget(title);
+    QLabel *hint = new QLabel(QString::fromLocal8Bit("一条路径的频繁度可以定义为这条路径上通行的汽车的总数。\n\
+                                根据用户给定的参数k，距离参数x，统计在整个城市中，长度超过x的最为频繁的前k个路径。"));
+    layout->addWidget(hint);
+    // 输入区域
+    QHBoxLayout *fields = new QHBoxLayout;
+    QtMaterialTextField *kField = new QtMaterialTextField();
+    kField->setLabel(QString::fromLocal8Bit("前 k 个路径"));
+    QIntValidator *kLimit = new QIntValidator;
+    kLimit->setRange(0, 100);
+    kField->setValidator(kLimit);
+    QtMaterialTextField *xField = new QtMaterialTextField();
+    xField->setLabel(QString::fromLocal8Bit("距离 x，单位为 km"));
+    QDoubleValidator *xLimit = new QDoubleValidator;
+    xLimit->setRange(0.0001, 200);
+    xLimit->setDecimals(3);
+    xField->setValidator(xLimit);
+    fields->addWidget(kField);
+    fields->addWidget(xField);
+    layout->addLayout(fields);
+
+    // 最下面两个按钮
+    QHBoxLayout *buttons = new QHBoxLayout();
+    QtMaterialFlatButton *btnCancel = new QtMaterialFlatButton(QString::fromLocal8Bit("取消"));
+    btnCancel->setForegroundColor(QColor(0xd5, 0x00, 0x00));
+    btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
+    buttons->addWidget(btnCancel);
+    connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+    QtMaterialFlatButton *btnAnalyze = new QtMaterialFlatButton(QString::fromLocal8Bit("分析"));
+    btnAnalyze->setForegroundColor(QColor(0x00, 0x96, 0x88));
+    btnAnalyze->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
+    buttons->addWidget(btnAnalyze);
+    //a1lon->hasAcceptableInput()
+    connect(btnAnalyze, &QtMaterialFlatButton::clicked, this, [=](){
+        /*emit */wholeCityFrequencyAnalysisWin2(kField, xField);
+    });
+    buttons->setAlignment(Qt::AlignRight);
+    layout->addLayout(buttons);
+    dialog->setWindowLayout(layout);
+
+    ///dialog.layout()->addWidget(new QPushButton("1"));
+    //dialog.setLayout(layout);
+    dialog->show();
+    dialog->showDialog();
+}
+void Window::wholeCityFrequencyAnalysisWin2(QtMaterialTextField *kField, QtMaterialTextField *xField) {
+    if (kField->hasAcceptableInput() && xField->hasAcceptableInput()) {
+        int k = kField->text().toInt();
+        float x = xField->text().toFloat();
+
+        dialog->close();
+
+        // Load taxi logs and show progress bar dialog
+        dialog = new QtMaterialDialog(this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        QVBoxLayout *progressLayout = new QVBoxLayout;
+        progressLayout->setContentsMargins(20, 20, 20, 20);
+
+        QLabel *title = new QLabel(QString::fromLocal8Bit("正在加载"));
+        title->setStyleSheet(QString::fromLocal8Bit("QLabel{font:bold;font-family:微软雅黑;font:24px;}"));//color:rgb(00,150,136);//009688 绿色
+        progressLayout->addWidget(title);
+
+        QtMaterialProgress *progressBar = new QtMaterialProgress;
+        progressBar->setProgressType(Material::ProgressType::DeterminateProgress);
+        progressBar->setValue(0);
+        progressBar->setMinimum(0);
+        progressBar->setMaximum(10357);
+        progressBar->setTextVisible(true);
+        progressLayout->addWidget(progressBar);
+        dialog->setWindowLayout(progressLayout);
+        dialog->show();
+        dialog->showDialog();
+        //dialog->setWindowModality(Qt::WindowModality::WindowModal);
+
+        // 读轨迹
+        WholeCityFrequencyAnalysis::frequency = new list<RoadItem *>[19000];
+        QEventLoop loop;
+        QFutureWatcher<int> watcher;
+        connect(&watcher, &QFutureWatcher<int>::finished, &loop, &QEventLoop::quit);
+        for (int i = 1; i <= 10357; ++i) {
+            // 立即 connect
+            //TrafficBetw
+            QFuture<int> future = QtConcurrent::run(&WholeCityFrequencyAnalysis::readInput, i, x, k);
+            watcher.setFuture(future);
+            loop.exec();
+            progressBar->setValue(i);
+        }
+        dialog->close();
+        delete dialog;
+
+        // 新建窗口
+        dialog = new QtMaterialDialog(this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->setStyleSheet(QString::fromLocal8Bit("QLabel{font-family:微软雅黑;}"));
+        QVBoxLayout *layout = new QVBoxLayout();
+        layout->setContentsMargins(20, 20, 20, 20);
+        title = new QLabel(QString::fromLocal8Bit("频繁路径分析1"));
+        title->setStyleSheet(QString::fromLocal8Bit("QLabel{font:bold;font-family:微软雅黑;font:24px;}"));
+        layout->addWidget(title);
+
+        // 频率统计
+        priority_queue<RoadItem *, vector<RoadItem *>, RoadFreqCmp> heap;
+        for (int i = 0; i < 19000; ++i) {
+            for (RoadItem *rd : WholeCityFrequencyAnalysis::frequency[i]) {
+                if (heap.size() < k) {
+                    heap.push(rd);
+
+                } else if (heap.top()->freq < rd->freq) {
+                    delete heap.top();
+                    heap.pop();
+                    heap.push(rd);
+                } else delete rd;
+            }
+        } // TODO:看看卡不卡，如果卡，放到前一个环节
+        if (heap.empty()) {
+            qDebug("No path satisfies the given demand.");
+            QLabel *emptyLabel = new QLabel(QString::fromLocal8Bit("找不到满足要求的路径。"));
+            layout->addWidget(emptyLabel);
+        } else {
+
+            QTableWidget *table = new QTableWidget(k, 4);
+            table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+            QStringList header;
+            header << QString::fromLocal8Bit("路名") << QString::fromLocal8Bit("频率") << QString::fromLocal8Bit("起点") << QString::fromLocal8Bit("终点");
+            table->setHorizontalHeaderLabels(header);
+            while (!heap.empty()) {
+                RoadItem *rd = heap.top();
+                heap.pop();
+
+                table->setItem(heap.size(), 0, new QTableWidgetItem(nameTable[rd->roadId]));
+                table->setItem(heap.size(), 1, new QTableWidgetItem(QString::asprintf("%d", rd->freq)));
+                table->setItem(heap.size(), 2, new QTableWidgetItem(QString("%1,%2").arg(rd->sourceLon).arg(rd->sourceLat)));
+                table->setItem(heap.size(), 3, new QTableWidgetItem(QString("%1,%2").arg(rd->destLon).arg(rd->destLat)));
+                delete rd;
+            }
+            table->setMinimumSize(480, 240);
+            table->resizeColumnsToContents();
+            layout->addWidget(table);
+        }
+        // 释放资源
+        delete[] WholeCityFrequencyAnalysis::frequency;
+
+        // 最下面两个按钮
+        QHBoxLayout *buttons = new QHBoxLayout();
+        QtMaterialFlatButton *btnCancel = new QtMaterialFlatButton(QString::fromLocal8Bit("关闭"));
+        btnCancel->setForegroundColor(QColor(0xf4, 0x43, 0x36));
+        btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
+        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+        buttons->addWidget(btnCancel);
         buttons->setAlignment(Qt::AlignRight);
         layout->addLayout(buttons);
         dialog->setWindowLayout(layout);
