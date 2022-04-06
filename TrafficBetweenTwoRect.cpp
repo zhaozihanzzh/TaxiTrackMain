@@ -13,9 +13,9 @@ inline bool isInRectangle(float lefttopLon, float lefttopLat, float rightbottomL
 // 注意，这个函数是不含天的，只有时分秒
 inline bool isInTimeInterval(short hour, short min, short sec, short startHour, short startMin,
                              short startSec, short endHour, short endMin, short endSec) noexcept {
-    int mergedTime = sec + min * 100 + hour * 10000 ;
-    return (mergedTime >= startSec + startMin * 100 + startHour * 10000
-        && mergedTime <= endSec + endMin * 100 + endHour * 10000);
+    int mergedTime = sec + (min << 7) + (hour << 14);
+    return (mergedTime >= startSec + (startMin << 7) + (startHour << 14)
+        && mergedTime <= endSec + (endMin << 7) + (endHour << 14));
 }
 int readFileInput(int taxiNo, float a1longitude, float a1latitude, float a2longitude, float a2latitude, float b1longitude,
                    float b1latitude, float b2longitude, float b2latitude) {

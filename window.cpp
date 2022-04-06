@@ -23,6 +23,7 @@
 #include "SingleRectTraffic.hpp"
 #include "WholeCityFrequencyAnalysis.hpp"
 #include "RectFrequencyAnalysis.hpp"
+#include "TravelTimeAnalysis.hpp"
 
 using std::vector;
 using std::priority_queue;
@@ -81,7 +82,8 @@ void Window::on_actionTrafficBetweenTwoRect_triggered()
     QLabel *title = new QLabel(QString::fromLocal8Bit("区域关联分析1"));
     title->setStyleSheet(QString::fromLocal8Bit("QLabel{font:bold;font-family:微软雅黑;font:24px;}"));//color:rgb(00,150,136);//009688 绿色
     layout->addWidget(title);
-    QLabel *hint = new QLabel(QString::fromLocal8Bit("用户指定两个矩形区域，统计在不同的时间段，往来这两个区域之间的车流量的变化。\n轨迹在北纬39.4~41.1，东经115.4~117.6之间"));
+    QLabel *hint = new QLabel(QString::fromLocal8Bit(
+                    "用户指定两个矩形区域，统计在不同的时间段，往来这两个区域之间的车流量的变化。\n轨迹在北纬39.4~41.1，东经115.4~117.6之间"));
     layout->addWidget(hint);
     // 输入区域
     QHBoxLayout *a1 = new QHBoxLayout;
@@ -403,8 +405,8 @@ void Window::on_actionSingleRectTraffic_triggered()
     QLabel *title = new QLabel(QString::fromLocal8Bit("区域关联分析2"));
     title->setStyleSheet(QString::fromLocal8Bit("QLabel{font:bold;font-family:微软雅黑;font:24px;}"));//color:rgb(00,150,136);//009688 绿色
     layout->addWidget(title);
-    QLabel *hint = new QLabel(QString::fromLocal8Bit("用户指定一个矩形区域，统计往来该矩形区域和其他区域的车流量随时间的变化。\n\
-                                                      轨迹在北纬39.4~41.1，东经115.4~117.6之间"));
+    QLabel *hint = new QLabel(QString::fromLocal8Bit(
+                  "用户指定一个矩形区域，统计往来该矩形区域和其他区域的车流量随时间的变化。\n轨迹在北纬39.4~41.1，东经115.4~117.6之间"));
     layout->addWidget(hint);
     // 输入区域
     QHBoxLayout *a1 = new QHBoxLayout;
@@ -679,8 +681,8 @@ void Window::on_actionWholeCityFrequencyAnalysis_triggered()
     QLabel *title = new QLabel(QString::fromLocal8Bit("频繁路径分析1"));
     title->setStyleSheet(QString::fromLocal8Bit("QLabel{font:bold;font-family:微软雅黑;font:24px;}"));
     layout->addWidget(title);
-    QLabel *hint = new QLabel(QString::fromLocal8Bit("一条路径的频繁度可以定义为这条路径上通行的汽车的总数。\n\
-                                根据用户给定的参数k，距离参数x，统计在整个城市中，长度超过x的最为频繁的前k个路径。"));
+    QLabel *hint = new QLabel(QString::fromLocal8Bit(
+        "一条路径的频繁度可以定义为这条路径上通行的汽车的总数。\n根据用户给定的参数k，距离参数x，统计在整个城市中，长度超过x的最为频繁的前k个路径。"));
     layout->addWidget(hint);
     // 输入区域
     QHBoxLayout *fields = new QHBoxLayout;
@@ -850,8 +852,8 @@ void Window::on_actionRectFrequencyAnalysis_triggered()
     QLabel *title = new QLabel(QString::fromLocal8Bit("频繁路径分析2"));
     title->setStyleSheet(QString::fromLocal8Bit("QLabel{font:bold;font-family:微软雅黑;font:24px;}"));
     layout->addWidget(title);
-    QLabel *hint = new QLabel(QString::fromLocal8Bit("给定两个矩形区域A和B，分析从A到B的最为频繁的前k个通行路径。\n\
-                                                      轨迹在北纬39.4~41.1，东经115.4~117.6之间"));
+    QLabel *hint = new QLabel(QString::fromLocal8Bit(
+                   "给定两个矩形区域A和B，分析从A到B的最为频繁的前k个通行路径。\n轨迹在北纬39.4~41，东经115.4~117之间"));
     layout->addWidget(hint);
     // 输入区域
     QHBoxLayout *a1 = new QHBoxLayout;
@@ -1048,6 +1050,286 @@ void Window::rectFrequencyAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTe
             }
             delete del.roadList;
         }
+
+        // 按钮
+        QHBoxLayout *buttons = new QHBoxLayout();
+        QtMaterialFlatButton *btnCancel = new QtMaterialFlatButton(QString::fromLocal8Bit("关闭"));
+        btnCancel->setForegroundColor(QColor(0xf4, 0x43, 0x36));
+        btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
+        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+        buttons->addWidget(btnCancel);
+        buttons->setAlignment(Qt::AlignRight);
+        layout->addLayout(buttons);
+        dialog->setWindowLayout(layout);
+
+        // 显示
+        dialog->show();
+        dialog->showDialog();
+    }
+}
+
+void Window::on_actionTravelTimeAnalysis_triggered()
+{
+    dialog = new QtMaterialDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setStyleSheet(QString::fromLocal8Bit("QLabel{font-family:微软雅黑;}"));
+    //dialog->setWindowModality(Qt::WindowModality::WindowModal);
+    QVBoxLayout *layout = new QVBoxLayout();
+    layout->setContentsMargins(20, 20, 20, 20);
+
+    // 以下是对话框内容
+    QLabel *title = new QLabel(QString::fromLocal8Bit("通行时间分析"));
+    title->setStyleSheet(QString::fromLocal8Bit("QLabel{font:bold;font-family:微软雅黑;font:24px;}"));
+    layout->addWidget(title);
+    QLabel *hint = new QLabel(QString::fromLocal8Bit(
+        "给定两个矩形区域A和B，分析在不同的时间段，出租车从A到B的通行时间最短的路径，以及相应的通行时间。 \n轨迹在北纬39.4~41，东经115.4~117之间"));
+    layout->addWidget(hint);
+    // 输入区域
+
+    QHBoxLayout *a1 = new QHBoxLayout;
+    QHBoxLayout *a2 = new QHBoxLayout;
+    QtMaterialTextField *a1lon = new QtMaterialTextField();
+    a1lon->setLabel(QString::fromLocal8Bit("矩形A左上角经度"));
+    QDoubleValidator *lonLimit = new QDoubleValidator;
+    lonLimit->setRange(115.4, 117.6);
+    lonLimit->setDecimals(5);
+    a1lon->setValidator(lonLimit);
+    QtMaterialTextField *a1lat = new QtMaterialTextField();
+    a1lat->setLabel(QString::fromLocal8Bit("矩形A左上角纬度"));
+    QDoubleValidator *latLimit = new QDoubleValidator;
+    latLimit->setRange(39.4, 41.1);
+    latLimit->setDecimals(5);
+    a1lat->setValidator(latLimit);
+    QtMaterialTextField *a2lon = new QtMaterialTextField();
+    a2lon->setLabel(QString::fromLocal8Bit("矩形A右下角经度"));
+    a2lon->setValidator(lonLimit);
+    QtMaterialTextField *a2lat = new QtMaterialTextField();
+    a2lat->setLabel(QString::fromLocal8Bit("矩形A右下角纬度"));
+    a2lat->setValidator(latLimit);
+    a1->addWidget(a1lon);
+    a1->addWidget(a1lat);
+    a2->addWidget(a2lon);
+    a2->addWidget(a2lat);
+    layout->addLayout(a1);
+    layout->addLayout(a2);
+    QHBoxLayout *b1 = new QHBoxLayout;
+    QHBoxLayout *b2 = new QHBoxLayout;
+    QtMaterialTextField *b1lon = new QtMaterialTextField();
+    b1lon->setLabel(QString::fromLocal8Bit("矩形B左上角经度"));
+    b1lon->setValidator(lonLimit);
+    QtMaterialTextField *b1lat = new QtMaterialTextField();
+    b1lat->setLabel(QString::fromLocal8Bit("矩形B左上角纬度"));
+    b1lat->setValidator(latLimit);
+    QtMaterialTextField *b2lon = new QtMaterialTextField();
+    b2lon->setLabel(QString::fromLocal8Bit("矩形B右下角经度"));
+    b2lon->setValidator(lonLimit);
+    QtMaterialTextField *b2lat = new QtMaterialTextField();
+    b2lat->setLabel(QString::fromLocal8Bit("矩形B右下角纬度"));
+    b2lat->setValidator(latLimit);
+    b1->addWidget(b1lon);
+    b1->addWidget(b1lat);
+    b2->addWidget(b2lon);
+    b2->addWidget(b2lat);
+    layout->addLayout(b1);
+    layout->addLayout(b2);
+
+    QtMaterialTextField *intervalField = new QtMaterialTextField;
+    intervalField->setLabel(QString::fromLocal8Bit("间隔的小时数"));
+    QIntValidator *hourIntervalLimit = new QIntValidator;
+    hourIntervalLimit->setRange(1, 23);
+    intervalField->setValidator(hourIntervalLimit);
+    layout->addWidget(intervalField);
+
+    /*QHBoxLayout *startLayout = new QHBoxLayout;
+    QHBoxLayout *endLayout = new QHBoxLayout;
+    QIntValidator *dayLimit = new QIntValidator;
+    dayLimit->setRange(2, 8);
+    QIntValidator *hourLimit = new QIntValidator;
+    hourLimit->setRange(0, 23);
+    QIntValidator *minsecLimit = new QIntValidator;
+    minsecLimit->setRange(0, 59);
+    QtMaterialTextField *startDay = new QtMaterialTextField, *startHour = new QtMaterialTextField,
+            *startMinute = new QtMaterialTextField, *startSecond = new QtMaterialTextField;
+    startDay->setLabel(QString::fromLocal8Bit("2~8"));
+    startDay->setValidator(dayLimit);
+    startHour->setLabel(QString::fromLocal8Bit("起始时"));
+    startHour->setValidator(hourLimit);
+    startMinute->setLabel(QString::fromLocal8Bit("起始分"));
+    startMinute->setValidator(minsecLimit);
+    startSecond->setLabel(QString::fromLocal8Bit("起始秒"));
+    startSecond->setValidator(minsecLimit);
+    QtMaterialTextField *endDay = new QtMaterialTextField, *endHour = new QtMaterialTextField,
+            *endMinute = new QtMaterialTextField, *endSecond = new QtMaterialTextField;
+    endDay->setLabel(QString::fromLocal8Bit("2~8"));
+    endHour->setLabel(QString::fromLocal8Bit("结束时"));
+    endHour->setValidator(hourLimit);
+    endMinute->setLabel(QString::fromLocal8Bit("结束分"));
+    endMinute->setValidator(minsecLimit);
+    endSecond->setLabel(QString::fromLocal8Bit("结束秒"));
+    endSecond->setValidator(minsecLimit);
+    QLabel *startHint = new QLabel;
+    startHint->setText(QString::fromLocal8Bit("起始时间：2008年2月"));
+    QLabel *startDayText = new QLabel;
+    startDayText->setText(QString::fromLocal8Bit("日"));
+    startLayout->addWidget(startHint);
+    startLayout->addWidget(startDay);
+    startLayout->addWidget(startDayText);
+    startLayout->addWidget(startHour);
+    startLayout->addWidget(startMinute);
+    startLayout->addWidget(startSecond);
+    layout->addLayout(startLayout);
+    QLabel *endHint = new QLabel;
+    endHint->setText(QString::fromLocal8Bit("结束时间：2008年2月"));
+    QLabel *endDayText = new QLabel;
+    endDayText->setText(QString::fromLocal8Bit("日"));
+    endLayout->addWidget(endHint);
+    endLayout->addWidget(endDay);
+    endLayout->addWidget(endDayText);
+    endLayout->addWidget(endHour);
+    endLayout->addWidget(endMinute);
+    endLayout->addWidget(endSecond);
+    layout->addLayout(endLayout);*/
+
+    // 最下面两个按钮
+    QHBoxLayout *buttons = new QHBoxLayout();
+    QtMaterialFlatButton *btnCancel = new QtMaterialFlatButton(QString::fromLocal8Bit("取消"));
+    btnCancel->setForegroundColor(QColor(0xd5, 0x00, 0x00));
+    btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
+    buttons->addWidget(btnCancel);
+    connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+    QtMaterialFlatButton *btnAnalyze = new QtMaterialFlatButton(QString::fromLocal8Bit("分析"));
+    btnAnalyze->setForegroundColor(QColor(0x00, 0x96, 0x88));
+    btnAnalyze->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
+    buttons->addWidget(btnAnalyze);
+    connect(btnAnalyze, &QtMaterialFlatButton::clicked, this, [=](){
+        travelTimeAnalysisWin2(a1lon, a1lat, a2lon, a2lat, b1lon, b1lat, b2lon, b2lat, intervalField->text().toShort());
+    });
+    buttons->setAlignment(Qt::AlignRight);
+    layout->addLayout(buttons);
+    dialog->setWindowLayout(layout);
+    dialog->show();
+    dialog->showDialog();
+
+}
+
+void Window::travelTimeAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
+                            QtMaterialTextField * a2lon, QtMaterialTextField * a2lat,
+                            QtMaterialTextField * b1lon, QtMaterialTextField * b1lat,
+                            QtMaterialTextField * b2lon, QtMaterialTextField * b2lat,
+                            short interval) {
+// TODO:统计每天通行时间最短的路径及其时间；统计每个小时段通行时间最短的路径及其时间（二选一）
+
+
+    if (a1lon->hasAcceptableInput() && a1lat->hasAcceptableInput() && a2lon->hasAcceptableInput()
+        && a2lat->hasAcceptableInput() && b1lon->hasAcceptableInput() && b1lat->hasAcceptableInput()
+        && b2lon->hasAcceptableInput() && b2lat->hasAcceptableInput()) {
+        float a1longitude = a1lon->text().toFloat();
+        float a1latitude = a1lat->text().toFloat();
+        float a2longitude = a2lon->text().toFloat();
+        float a2latitude = a2lat->text().toFloat();
+        float b1longitude = b1lon->text().toFloat();
+        float b1latitude = b1lat->text().toFloat();
+        float b2longitude = b2lon->text().toFloat();
+        float b2latitude = b2lat->text().toFloat();
+        if ((a1longitude > b1longitude && a1longitude < b2longitude) || (a2longitude > b1longitude && a2longitude < b2longitude)) {
+            if ((a1latitude < b1latitude && a1latitude > b2latitude) || (a2latitude < b1latitude && a2latitude > b2latitude)) {
+                qDebug("Invalid input");
+                return;
+            }
+        }
+        if (a1longitude >= a2longitude || a1latitude <= a2latitude || b1longitude >= b2longitude || b1latitude <= b2latitude) {
+            qDebug("Invalid input.");
+            return;
+        }
+
+        dialog->close();
+
+        // Load taxi logs and show progress bar dialog
+        dialog = new QtMaterialDialog(this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        QVBoxLayout *progressLayout = new QVBoxLayout;
+        progressLayout->setContentsMargins(20, 20, 20, 20);
+
+        QLabel *title = new QLabel(QString::fromLocal8Bit("正在加载"));
+        title->setStyleSheet(QString::fromLocal8Bit("QLabel{font:bold;font-family:微软雅黑;font:24px;}"));//color:rgb(00,150,136);//009688 绿色
+        progressLayout->addWidget(title);
+
+        QtMaterialProgress *progressBar = new QtMaterialProgress;
+        progressBar->setProgressType(Material::ProgressType::DeterminateProgress);
+        progressBar->setValue(0);
+        progressBar->setMinimum(0);
+        progressBar->setMaximum(10357);
+        progressBar->setTextVisible(true);
+        progressLayout->addWidget(progressBar);
+        dialog->setWindowLayout(progressLayout);
+        dialog->show();
+        dialog->showDialog();
+
+        TravelTimeAnalysis::fastestRoads = new list<RoadSegment *>*[(int)ceil(24.0 / interval)];
+        memset(TravelTimeAnalysis::fastestRoads, 0, sizeof(list<RoadSegment *>*) * ceil(24.0 / interval));
+        TravelTimeAnalysis::fastestTimes = new FastestTime[(int)ceil(24.0 / interval)];
+
+        // 读轨迹
+        QEventLoop loop;
+        QFutureWatcher<int> watcher;
+        connect(&watcher, &QFutureWatcher<int>::finished, &loop, &QEventLoop::quit);
+        for (int i = 1; i <= 10357; ++i) {
+            // 立即 connect
+            //TrafficBetw
+            QFuture<int> future = QtConcurrent::run(std::bind(&TravelTimeAnalysis::readFileInput, i,
+                                                              a1longitude, a1latitude,a2longitude, a2latitude,
+                                                              b1longitude, b1latitude, b2longitude, b2latitude,
+                                                              interval));
+            watcher.setFuture(future);
+            loop.exec();
+            progressBar->setValue(i);
+        }
+        dialog->close();
+        delete dialog;
+
+        // 新建窗口
+        dialog = new QtMaterialDialog(this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->setStyleSheet(QString::fromLocal8Bit("QLabel{font-family:微软雅黑;}"));
+        QVBoxLayout *layout = new QVBoxLayout();
+        layout->setContentsMargins(20, 20, 20, 20);
+        title = new QLabel(QString::fromLocal8Bit("通行时间分析"));
+        title->setStyleSheet(QString::fromLocal8Bit("QLabel{font:bold;font-family:微软雅黑;font:24px;}"));
+        layout->addWidget(title);
+
+        QTableWidget *table = new QTableWidget(ceil(24.0 / interval), 4);
+        table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+        QStringList header;
+        header << QString::fromLocal8Bit("时间段") << QString::fromLocal8Bit("最短通行时间") << QString::fromLocal8Bit("出租车编号") << QString::fromLocal8Bit("通行时间最短的路径");
+        table->setHorizontalHeaderLabels(header);
+
+        // 填充表格
+        for (int i = 0; i < ceil(24.0 / interval); ++i) {
+            table->setItem(i, 0, new QTableWidgetItem(QString::asprintf("%d:00~%d:00", i * interval, std::min(24, (i + 1) * interval))));
+            if (TravelTimeAnalysis::fastestRoads[i] == nullptr) {
+                table->setItem(i, 3, new QTableWidgetItem(QString::fromLocal8Bit("该时间段无车辆通行。")));
+                continue;
+            }
+            table->setItem(i, 1, new QTableWidgetItem(QString::asprintf("%d h %d m %d s", TravelTimeAnalysis::fastestTimes[i].fastestHour, TravelTimeAnalysis::fastestTimes[i].fastestMinute, TravelTimeAnalysis::fastestTimes[i].fastestSecond)));
+            table->setItem(i, 2, new QTableWidgetItem(QString::asprintf("%d", TravelTimeAnalysis::fastestTimes[i].taxiNo)));
+            QString shortestPath;
+            for (RoadSegment * p : *TravelTimeAnalysis::fastestRoads[i]) {
+                shortestPath += QString::asprintf("%s (%.7f,%.7f) (%.7f,%.7f)\n", nameTable[p->roadId], p->sourceLon, p->sourceLat, p->destLon, p->destLat);
+            }
+            table->setItem(i, 3, new QTableWidgetItem(shortestPath));
+
+            // 释放资源
+            for (RoadSegment *p : *TravelTimeAnalysis::fastestRoads[i]) {
+                delete p;
+            }
+            delete TravelTimeAnalysis::fastestRoads[i];
+        }
+        delete[] TravelTimeAnalysis::fastestRoads;
+        delete[] TravelTimeAnalysis::fastestTimes;
+        table->setMinimumSize(960, 480);
+        table->resizeColumnsToContents();
+        table->resizeRowsToContents();
+        layout->addWidget(table);
 
         // 按钮
         QHBoxLayout *buttons = new QHBoxLayout();

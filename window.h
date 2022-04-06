@@ -30,6 +30,8 @@ private slots:
     void on_actionRectFrequencyAnalysis_triggered();
 
     void on_actionWholeCityFrequencyAnalysis_triggered();
+    void on_actionTravelTimeAnalysis_triggered();
+
 private:
     Ui::Window *ui;
     QtMaterialDialog *dialog;
@@ -47,5 +49,10 @@ private:
                                    QtMaterialTextField * b1lon, QtMaterialTextField * b1lat,
                                    QtMaterialTextField * b2lon, QtMaterialTextField * b2lat,
                                    QtMaterialTextField *kField);
+    void travelTimeAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
+                                QtMaterialTextField * a2lon, QtMaterialTextField * a2lat,
+                                QtMaterialTextField * b1lon, QtMaterialTextField * b1lat,
+                                QtMaterialTextField * b2lon, QtMaterialTextField * b2lat,
+                                short interval);
 };
 #endif // WINDOW_H
