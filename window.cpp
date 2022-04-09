@@ -18,6 +18,7 @@
 #include "components/qtmaterialtextfield.h"
 #include "components/qtmaterialtabs.h"
 #include "components/qtmaterialprogress.h"
+#include "components/qtmaterialsnackbar.h"
 
 #include "TrafficBetweenTwoRect.hpp"
 #include "SingleRectTraffic.hpp"
@@ -162,9 +163,7 @@ void Window::on_actionTrafficBetweenTwoRect_triggered()
 void Window::trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
                                        QtMaterialTextField * a2lon, QtMaterialTextField * a2lat,
                                        QtMaterialTextField * b1lon, QtMaterialTextField * b1lat,
-                                       QtMaterialTextField * b2lon, QtMaterialTextField * b2lat)//(float a1longitude, float a1latitude, float a2longitude,
-                                       //float a2latitude, float b1longitude,
-                                       //float b1latitude, float b2longitude, float b2latitude) {
+                                       QtMaterialTextField * b2lon, QtMaterialTextField * b2lat)
 {
     if (a1lon->hasAcceptableInput() && a1lat->hasAcceptableInput() && a2lon->hasAcceptableInput()
         && a2lat->hasAcceptableInput() && b1lon->hasAcceptableInput() && b1lat->hasAcceptableInput()
@@ -179,14 +178,29 @@ void Window::trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMaterialTe
         b1latitude = b1lat->text().toFloat();
         b2longitude = b2lon->text().toFloat();
         b2latitude = b2lat->text().toFloat();
-        if ((a1longitude > b1longitude && a1longitude < b2longitude) || (a2longitude > b1longitude && a2longitude < b2longitude)) {
-            if ((a1latitude < b1latitude && a1latitude > b2latitude) || (a2latitude < b1latitude && a2latitude > b2latitude)) {
+        if ((a1longitude >= b1longitude && a1longitude < b2longitude) || (a2longitude > b1longitude && a2longitude <= b2longitude)) {
+            if ((a1latitude <= b1latitude && a1latitude > b2latitude) || (a2latitude < b1latitude && a2latitude >= b2latitude)) {
                 qDebug("Invalid input");
+                QtMaterialSnackbar *snackBar = new QtMaterialSnackbar(this);
+                snackBar->addMessage(QString::fromLocal8Bit("输入的 A 和 B 有重叠。"));
+                snackBar->show();
+                return;
+            }
+        }
+        if ((b1longitude >= a1longitude && b1longitude < a2longitude) || (b2longitude > a1longitude && b2longitude <= a2longitude)) {
+            if ((b1latitude <= a1latitude && b1latitude > a2latitude) || (b2latitude < a1latitude && b2latitude >= a2latitude)) {
+                qDebug("Invalid input");
+                QtMaterialSnackbar *snackBar = new QtMaterialSnackbar(this);
+                snackBar->addMessage(QString::fromLocal8Bit("输入的 A 和 B 有重叠。"));
+                snackBar->show();
                 return;
             }
         }
         if (a1longitude >= a2longitude || a1latitude <= a2latitude || b1longitude >= b2longitude || b1latitude <= b2latitude) {
             qDebug("Invalid input.");
+            QtMaterialSnackbar *snackBar = new QtMaterialSnackbar(this);
+            snackBar->addMessage(QString::fromLocal8Bit("矩形左上到右下范围错误。"));
+            snackBar->show();
             return;
         }
         dialog->close();
@@ -470,6 +484,9 @@ void Window::singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTextFi
         a2latitude = a2lat->text().toFloat();
         if (a1longitude >= a2longitude || a1latitude <= a2latitude) {
             qDebug("Invalid input.");
+            QtMaterialSnackbar *snackBar = new QtMaterialSnackbar(this);
+            snackBar->addMessage(QString::fromLocal8Bit("矩形左上到右下范围错误"));
+            snackBar->show();
             return;
         }
         dialog->close();
@@ -947,14 +964,29 @@ void Window::rectFrequencyAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTe
         float b2longitude = b2lon->text().toFloat();
         float b2latitude = b2lat->text().toFloat();
         int k = kField->text().toInt();
-        if ((a1longitude > b1longitude && a1longitude < b2longitude) || (a2longitude > b1longitude && a2longitude < b2longitude)) {
-            if ((a1latitude < b1latitude && a1latitude > b2latitude) || (a2latitude < b1latitude && a2latitude > b2latitude)) {
+        if ((a1longitude >= b1longitude && a1longitude < b2longitude) || (a2longitude > b1longitude && a2longitude <= b2longitude)) {
+            if ((a1latitude <= b1latitude && a1latitude > b2latitude) || (a2latitude < b1latitude && a2latitude >= b2latitude)) {
                 qDebug("Invalid input");
+                QtMaterialSnackbar *snackBar = new QtMaterialSnackbar(this);
+                snackBar->addMessage(QString::fromLocal8Bit("输入的 A 和 B 有重叠。"));
+                snackBar->show();
+                return;
+            }
+        }
+        if ((b1longitude >= a1longitude && b1longitude < a2longitude) || (b2longitude > a1longitude && b2longitude <= a2longitude)) {
+            if ((b1latitude <= a1latitude && b1latitude > a2latitude) || (b2latitude < a1latitude && b2latitude >= a2latitude)) {
+                qDebug("Invalid input");
+                QtMaterialSnackbar *snackBar = new QtMaterialSnackbar(this);
+                snackBar->addMessage(QString::fromLocal8Bit("输入的 A 和 B 有重叠。"));
+                snackBar->show();
                 return;
             }
         }
         if (a1longitude >= a2longitude || a1latitude <= a2latitude || b1longitude >= b2longitude || b1latitude <= b2latitude) {
             qDebug("Invalid input.");
+            QtMaterialSnackbar *snackBar = new QtMaterialSnackbar(this);
+            snackBar->addMessage(QString::fromLocal8Bit("矩形左上到右下范围错误。"));
+            snackBar->show();
             return;
         }
 
@@ -1231,14 +1263,29 @@ void Window::travelTimeAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTextF
         float b1latitude = b1lat->text().toFloat();
         float b2longitude = b2lon->text().toFloat();
         float b2latitude = b2lat->text().toFloat();
-        if ((a1longitude > b1longitude && a1longitude < b2longitude) || (a2longitude > b1longitude && a2longitude < b2longitude)) {
-            if ((a1latitude < b1latitude && a1latitude > b2latitude) || (a2latitude < b1latitude && a2latitude > b2latitude)) {
+        if ((a1longitude >= b1longitude && a1longitude < b2longitude) || (a2longitude > b1longitude && a2longitude <= b2longitude)) {
+            if ((a1latitude <= b1latitude && a1latitude > b2latitude) || (a2latitude < b1latitude && a2latitude >= b2latitude)) {
                 qDebug("Invalid input");
+                QtMaterialSnackbar *snackBar = new QtMaterialSnackbar(this);
+                snackBar->addMessage(QString::fromLocal8Bit("输入的 A 和 B 有重叠。"));
+                snackBar->show();
+                return;
+            }
+        }
+        if ((b1longitude >= a1longitude && b1longitude < a2longitude) || (b2longitude > a1longitude && b2longitude <= a2longitude)) {
+            if ((b1latitude <= a1latitude && b1latitude > a2latitude) || (b2latitude < a1latitude && b2latitude >= a2latitude)) {
+                qDebug("Invalid input");
+                QtMaterialSnackbar *snackBar = new QtMaterialSnackbar(this);
+                snackBar->addMessage(QString::fromLocal8Bit("输入的 A 和 B 有重叠。"));
+                snackBar->show();
                 return;
             }
         }
         if (a1longitude >= a2longitude || a1latitude <= a2latitude || b1longitude >= b2longitude || b1latitude <= b2latitude) {
             qDebug("Invalid input.");
+            QtMaterialSnackbar *snackBar = new QtMaterialSnackbar(this);
+            snackBar->addMessage(QString::fromLocal8Bit("矩形左上到右下范围错误。"));
+            snackBar->show();
             return;
         }
 
