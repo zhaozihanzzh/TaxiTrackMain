@@ -11,7 +11,7 @@ struct FastestTime {
 namespace TravelTimeAnalysis {
 extern list<RoadSegment *> **fastestRoads;
 extern FastestTime *fastestTimes;
-int readFileInput(int taxiNo, float a1longitude, float a1latitude, float a2longitude, float a2latitude, float b1longitude,
+int readFileInput(float a1longitude, float a1latitude, float a2longitude, float a2latitude, float b1longitude,
                   float b1latitude, float b2longitude, float b2latitude, int interval);
 }
 #endif // TRAVELTIMEANALYSIS_HPP

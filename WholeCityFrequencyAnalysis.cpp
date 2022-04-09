@@ -13,88 +13,89 @@ extern char** nameTable;
 extern const char *TAXI_MATCH_PATH;
 namespace WholeCityFrequencyAnalysis {
 list<RoadItem *> *frequency;
-int readInput(int taxiNo, float minDistance, int itemNum) {
+int readInput(float minDistance, int itemNum) {
     char fileName[40];
-    sprintf(fileName, "%s/taxi%d.txt", TAXI_MATCH_PATH, taxiNo);
-    ifstream input(fileName);
-    // 我们保证记录文件要么是格式正常的，要么不存在
-    if (!input) {
-        //cout << "No input in " << fileName << '\n';
-        return -1;
-        //cout << "Error: cant open input file! " << std::endl;
-        //abort();
-    }
-    char buffer[128];
-    // 2008-02-02 15:36:08 候选点经度,候选点纬度 起点经度,起点纬度 终点经度,终点纬度 道路id,道路编号及名称
-    // 道路 id 取值在 [0, 17067]
-    char number[20];
-    float lastSrcLon = 0, lastSrcLat = 0, lastDestLon = 0, lastDestLat = 0;
-    while (input.getline(buffer, 128)) {
-        int i = 20, j = 0;
-        while (buffer[i] != ' ') ++i; // 越过候选点
-        ++i;
-        while (buffer[i] != ',') { // 起点经度
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float sourceLon;
-        sscanf(number, "%f", &sourceLon);
-
-        ++i; j = 0;// 起点纬度
-        while (buffer[i] != ' ') {
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float sourceLat;
-        sscanf(number, "%f", &sourceLat);
-
-        ++i; j = 0;
-        while (buffer[i] != ',') { // 终点经度
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float destLon;
-        sscanf(number, "%f", &destLon);
-
-        ++i; j = 0;// 终点纬度
-        while (buffer[i] != ' ') {
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float destLat;
-        sscanf(number, "%f", &destLat);
-        // 如果起点和终点和上一次的一样，就不算“又”一次
-        if ( (sourceLon == lastSrcLon && destLon == lastDestLon && sourceLat == lastSrcLat && destLat == lastDestLat)
-           || (sourceLon == lastDestLon && destLon == lastSrcLon && sourceLat == lastDestLat && destLat == lastSrcLat)) {
+    for (int taxiNo = 1; taxiNo <= 10357; ++taxiNo) {
+        sprintf(fileName, "%s/taxi%d.txt", TAXI_MATCH_PATH, taxiNo);
+        ifstream input(fileName);
+        // 我们保证记录文件要么是格式正常的，要么不存在
+        if (!input) {
+            //cout << "No input in " << fileName << '\n';
             continue;
+            //return -1;
         }
-        lastSrcLon = sourceLon; lastSrcLat = sourceLat; lastDestLon = destLon; lastDestLat = destLat;
-        // cout << haversine(sourceLon, sourceLat, destLon, destLat) << '\n';
-        if (haversine(sourceLon, sourceLat, destLon, destLat) < minDistance) {
-            continue;
-        }
-        
-        ++i; j = 0;
-        while (buffer[i] != ',') {
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        int roadId;
-        sscanf(number, "%d", &roadId);
-
-        if (nameTable[roadId] == nullptr) {
-            ++i; j = 0;
-            nameTable[roadId] = new char[32];
-            while (buffer[i] != 0) {
-                nameTable[roadId][j++] = buffer[i++];
+        char buffer[128];
+        // 2008-02-02 15:36:08 候选点经度,候选点纬度 起点经度,起点纬度 终点经度,终点纬度 道路id,道路编号及名称
+        // 道路 id 取值在 [0, 17067]
+        char number[20];
+        float lastSrcLon = 0, lastSrcLat = 0, lastDestLon = 0, lastDestLat = 0;
+        while (input.getline(buffer, 128)) {
+            int i = 20, j = 0;
+            while (buffer[i] != ' ') ++i; // 越过候选点
+            ++i;
+            while (buffer[i] != ',') { // 起点经度
+                number[j++] = buffer[i++];
             }
-            nameTable[roadId][j] = 0;
+            number[j] = 0;
+            float sourceLon;
+            sscanf(number, "%f", &sourceLon);
+
+            ++i; j = 0;// 起点纬度
+            while (buffer[i] != ' ') {
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            float sourceLat;
+            sscanf(number, "%f", &sourceLat);
+
+            ++i; j = 0;
+            while (buffer[i] != ',') { // 终点经度
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            float destLon;
+            sscanf(number, "%f", &destLon);
+
+            ++i; j = 0;// 终点纬度
+            while (buffer[i] != ' ') {
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            float destLat;
+            sscanf(number, "%f", &destLat);
+            // 如果起点和终点和上一次的一样，就不算“又”一次
+            if ( (sourceLon == lastSrcLon && destLon == lastDestLon && sourceLat == lastSrcLat && destLat == lastDestLat)
+               || (sourceLon == lastDestLon && destLon == lastSrcLon && sourceLat == lastDestLat && destLat == lastSrcLat)) {
+                continue;
+            }
+            lastSrcLon = sourceLon; lastSrcLat = sourceLat; lastDestLon = destLon; lastDestLat = destLat;
+            // cout << haversine(sourceLon, sourceLat, destLon, destLat) << '\n';
+            if (haversine(sourceLon, sourceLat, destLon, destLat) < minDistance) {
+                continue;
+            }
+
+            ++i; j = 0;
+            while (buffer[i] != ',') {
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            int roadId;
+            sscanf(number, "%d", &roadId);
+
+            if (nameTable[roadId] == nullptr) {
+                ++i; j = 0;
+                nameTable[roadId] = new char[32];
+                while (buffer[i] != 0) {
+                    nameTable[roadId][j++] = buffer[i++];
+                }
+                nameTable[roadId][j] = 0;
+            }
+            // cout << "Increase " << roadId <<',' <<  sourceLon <<',' << sourceLat  <<',' << destLon  <<',' << destLat;
+            increaseFrequency(roadId, sourceLon, sourceLat, destLon, destLat);
         }
-        // cout << "Increase " << roadId <<',' <<  sourceLon <<',' << sourceLat  <<',' << destLon  <<',' << destLat;
-        increaseFrequency(roadId, sourceLon, sourceLat, destLon, destLat);
+        input.close();
+        //cout << "Taxi " << taxiNo << " is OK. \n";
     }
-    input.close();
-    //cout << "Taxi " << taxiNo << " is OK. \n";
     return 0;
 }
 

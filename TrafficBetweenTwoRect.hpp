@@ -7,7 +7,7 @@ using std::cout;
 using std::ifstream;
 using std::list;
 namespace TrafficBetweenTwoRect {
-int readFileInput(int taxiNo, float a1longitude, float a1latitude, float a2longitude, float a2latitude, float b1longitude,
+int readFileInput(float a1longitude, float a1latitude, float a2longitude, float a2latitude, float b1longitude,
                    float b1latitude, float b2longitude, float b2latitude);
 int** freqPerDay(short startHour, short startMinute, short startSecond, short endHour, short endMinute, short endSecond);
 int** freqPerHour(int unit);

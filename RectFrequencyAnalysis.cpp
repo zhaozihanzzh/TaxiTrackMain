@@ -28,149 +28,151 @@ bool compareRoadList(const list<RoadSegment *> & roadList1, const list<RoadSegme
     }
     return true;
 }
-int readFileInput(int taxiNo, float a1longitude, float a1latitude, float a2longitude, float a2latitude,
+int readFileInput(float a1longitude, float a1latitude, float a2longitude, float a2latitude,
                    float b1longitude, float b1latitude, float b2longitude, float b2latitude) {
     char fileName[40];
-    sprintf(fileName, "%s/taxi%d.txt", TAXI_MATCH_PATH, taxiNo);
-    ifstream input(fileName);
-    if (!input) {
-        //cout << "No input in " << fileName << '\n';
-        return -1;
-    }
-    char buffer[128];
-    // 2008-02-02 15:36:08 候选点经度,候选点纬度 起点经度,起点纬度 终点经度,终点纬度 道路id,道路编号及名称
-    // 道路 id 取值在 [0, 17067]
-    char number[20];
-    short status = 0; // 上次的状态：0 - 尚未开始到 A，或已到达 B | 1 - 进入 A | 2 - 从 A 离开了
-    float lastSrcLon = 0, lastSrcLat = 0, lastDestLon = 0, lastDestLat = 0;
-    list<RoadSegment *> *roadList = new list<RoadSegment *>;
-    while (input.getline(buffer, 128)) {
-        int i = 20, j = 0;
-        // 先读取候选点，判断是否在矩形中
-        /*while (buffer[i] != ',') {
-            number[j++] = buffer[i++];
+    for (int taxiNo = 1; taxiNo <= 10357; ++taxiNo) {
+        sprintf(fileName, "%s/taxi%d.txt", TAXI_MATCH_PATH, taxiNo);
+        ifstream input(fileName);
+        if (!input) {
+            //cout << "No input in " << fileName << '\n';
+            continue;
         }
-        number[j] = 0;
-        float candidateLon;
-        sscanf(number, "%f", &candidateLon);
+        char buffer[128];
+        // 2008-02-02 15:36:08 候选点经度,候选点纬度 起点经度,起点纬度 终点经度,终点纬度 道路id,道路编号及名称
+        // 道路 id 取值在 [0, 17067]
+        char number[20];
+        short status = 0; // 上次的状态：0 - 尚未开始到 A，或已到达 B | 1 - 进入 A | 2 - 从 A 离开了
+        float lastSrcLon = 0, lastSrcLat = 0, lastDestLon = 0, lastDestLat = 0;
+        list<RoadSegment *> *roadList = new list<RoadSegment *>;
+        while (input.getline(buffer, 128)) {
+            int i = 20, j = 0;
+            // 先读取候选点，判断是否在矩形中
+            /*while (buffer[i] != ',') {
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            float candidateLon;
+            sscanf(number, "%f", &candidateLon);
 
-        ++i; j = 0;
-        while (buffer[i] != ' ') { // 候选点纬度
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float candidateLat;
-        sscanf(number, "%f", &candidateLat);*/
-        while (buffer[i] != ' ') ++i; // 越过候选点
-
-        ++i; j = 0;
-        while (buffer[i] != ',') { // 起点经度
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float sourceLon;
-        sscanf(number, "%f", &sourceLon);
-
-        ++i; j = 0;// 起点纬度
-        while (buffer[i] != ' ') {
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float sourceLat;
-        sscanf(number, "%f", &sourceLat);
-
-        ++i; j = 0;
-        while (buffer[i] != ',') { // 终点经度
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float destLon;
-        sscanf(number, "%f", &destLon);
-
-        ++i; j = 0;// 终点纬度
-        while (buffer[i] != ' ') {
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float destLat;
-        sscanf(number, "%f", &destLat);
-
-        if ( (sourceLon == lastSrcLon && destLon == lastDestLon && sourceLat == lastSrcLat && destLat == lastDestLat)
-           || (sourceLon == lastDestLon && destLon == lastSrcLon && sourceLat == lastDestLat && destLat == lastSrcLat)) {
-            continue; // 和上次是同一路段
-        }
-        lastSrcLon = sourceLon; lastSrcLat = sourceLat; lastDestLon = destLon; lastDestLat = destLat;
-        
-        ++i; j = 0;
-        while (buffer[i] != ',') {
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        int roadId;
-        sscanf(number, "%d", &roadId);
-
-        if (nameTable[roadId] == nullptr) {
             ++i; j = 0;
-            nameTable[roadId] = new char[32];
-            while (buffer[i] != 0) {
-                nameTable[roadId][j++] = buffer[i++];
+            while (buffer[i] != ' ') { // 候选点纬度
+                number[j++] = buffer[i++];
             }
-            nameTable[roadId][j] = 0;
-        }
+            number[j] = 0;
+            float candidateLat;
+            sscanf(number, "%f", &candidateLat);*/
+            while (buffer[i] != ' ') ++i; // 越过候选点
 
-        bool srcInA = isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, sourceLon, sourceLat);
-        bool destInA = isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, destLon, destLat);
-        if (srcInA || destInA) {
-            if (status == LEAVE_FROM_START_RECT) {
-                // 上一段是没用的
-                delete *(--(roadList->end()));
-                roadList->pop_back();
+            ++i; j = 0;
+            while (buffer[i] != ',') { // 起点经度
+                number[j++] = buffer[i++];
             }
-            
-            if (srcInA && destInA) status = IN_START_RECT;
-            else {
-                status = LEAVE_FROM_START_RECT;
-                roadList->emplace_back(new RoadSegment(roadId, sourceLon, sourceLat, destLon, destLat));
+            number[j] = 0;
+            float sourceLon;
+            sscanf(number, "%f", &sourceLon);
+
+            ++i; j = 0;// 起点纬度
+            while (buffer[i] != ' ') {
+                number[j++] = buffer[i++];
             }
-        } 
-        if (isInRectangle(b1longitude, b1latitude, b2longitude, b2latitude, destLon, destLat) || 
-            isInRectangle(b1longitude, b1latitude, b2longitude, b2latitude, sourceLon, sourceLat)) {
-            if (status == IN_START_RECT || status == LEAVE_FROM_START_RECT) {
-                // 到达终点了
-                roadList->emplace_back(new RoadSegment(roadId, sourceLon, sourceLat, destLon, destLat));
-                bool hasFound = false;
-                for (RoadChain & a : roadChain) {
-                    if (compareRoadList(*(a.roadList), *roadList)) {
-                        ++a.freq;
-                        hasFound = true;
-                        for (list<RoadSegment *>::iterator deleter = roadList->begin(); deleter != roadList->cend(); ++deleter) {
-                            delete *(deleter);
+            number[j] = 0;
+            float sourceLat;
+            sscanf(number, "%f", &sourceLat);
+
+            ++i; j = 0;
+            while (buffer[i] != ',') { // 终点经度
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            float destLon;
+            sscanf(number, "%f", &destLon);
+
+            ++i; j = 0;// 终点纬度
+            while (buffer[i] != ' ') {
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            float destLat;
+            sscanf(number, "%f", &destLat);
+
+            if ( (sourceLon == lastSrcLon && destLon == lastDestLon && sourceLat == lastSrcLat && destLat == lastDestLat)
+               || (sourceLon == lastDestLon && destLon == lastSrcLon && sourceLat == lastDestLat && destLat == lastSrcLat)) {
+                continue; // 和上次是同一路段
+            }
+            lastSrcLon = sourceLon; lastSrcLat = sourceLat; lastDestLon = destLon; lastDestLat = destLat;
+
+            ++i; j = 0;
+            while (buffer[i] != ',') {
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            int roadId;
+            sscanf(number, "%d", &roadId);
+
+            if (nameTable[roadId] == nullptr) {
+                ++i; j = 0;
+                nameTable[roadId] = new char[32];
+                while (buffer[i] != 0) {
+                    nameTable[roadId][j++] = buffer[i++];
+                }
+                nameTable[roadId][j] = 0;
+            }
+
+            bool srcInA = isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, sourceLon, sourceLat);
+            bool destInA = isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, destLon, destLat);
+            if (srcInA || destInA) {
+                if (status == LEAVE_FROM_START_RECT) {
+                    // 上一段是没用的
+                    delete *(--(roadList->end()));
+                    roadList->pop_back();
+                }
+
+                if (srcInA && destInA) status = IN_START_RECT;
+                else {
+                    status = LEAVE_FROM_START_RECT;
+                    roadList->emplace_back(new RoadSegment(roadId, sourceLon, sourceLat, destLon, destLat));
+                }
+            }
+            if (isInRectangle(b1longitude, b1latitude, b2longitude, b2latitude, destLon, destLat) ||
+                isInRectangle(b1longitude, b1latitude, b2longitude, b2latitude, sourceLon, sourceLat)) {
+                if (status == IN_START_RECT || status == LEAVE_FROM_START_RECT) {
+                    // 到达终点了
+                    roadList->emplace_back(new RoadSegment(roadId, sourceLon, sourceLat, destLon, destLat));
+                    bool hasFound = false;
+                    for (RoadChain & a : roadChain) {
+                        if (compareRoadList(*(a.roadList), *roadList)) {
+                            ++a.freq;
+                            hasFound = true;
+                            for (list<RoadSegment *>::iterator deleter = roadList->begin(); deleter != roadList->cend(); ++deleter) {
+                                delete *(deleter);
+                            }
+                            delete roadList;
+                            break;
                         }
-                        delete roadList;
-                        break;
                     }
+                    if (!hasFound) {
+                        roadChain.emplace_back(roadList, 1);
+                    }
+                    status = NOT_STARTED;
+                    roadList = new list<RoadSegment *>;
                 }
-                if (!hasFound) {
-                    roadChain.emplace_back(roadList, 1);
-                }
-                status = NOT_STARTED;
-                roadList = new list<RoadSegment *>;
+            } else if (!srcInA && !destInA) {
+                 if (status == IN_START_RECT || status == LEAVE_FROM_START_RECT) {
+                     status = LEAVE_FROM_START_RECT;
+                     roadList->emplace_back(new RoadSegment(roadId, sourceLon, sourceLat, destLon, destLat));
+                 }
             }
-        } else if (!srcInA && !destInA) {
-             if (status == IN_START_RECT || status == LEAVE_FROM_START_RECT) {
-                 status = LEAVE_FROM_START_RECT;
-                 roadList->emplace_back(new RoadSegment(roadId, sourceLon, sourceLat, destLon, destLat));
-             }
-        }
-        //cout<<candidateLon<<','<<candidateLat<<','<<sourceLon<<','<<sourceLat<<' '<<destLon<<','<<destLat<<endl;
-        
-    }
-    input.close();
+            //cout<<candidateLon<<','<<candidateLat<<','<<sourceLon<<','<<sourceLat<<' '<<destLon<<','<<destLat<<endl;
 
-    for (RoadSegment *del : *roadList) {
-        delete del;
+        }
+        input.close();
+
+        for (RoadSegment *del : *roadList) {
+            delete del;
+        }
+        delete roadList;
     }
-    delete roadList;
     return 0;
 }
 /*int main() {

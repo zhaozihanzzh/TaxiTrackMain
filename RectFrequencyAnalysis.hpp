@@ -40,7 +40,7 @@ struct RoadChainFreqCmp {
 namespace RectFrequencyAnalysis {
 extern list<RoadChain> roadChain;
 bool isInRectangle(float lefttopLon, float lefttopLat, float rightbottomLon, float rightbottomLat, float candidateLon, float candidateLat) noexcept;
-int readFileInput(int taxiNo, float a1longitude, float a1latitude, float a2longitude, float a2latitude,
+int readFileInput(float a1longitude, float a1latitude, float a2longitude, float a2latitude,
                    float b1longitude, float b1latitude, float b2longitude, float b2latitude);
 bool compareRoadList(const list<RoadSegment *> & roadList1, const list<RoadSegment *> & roadList2);
 }

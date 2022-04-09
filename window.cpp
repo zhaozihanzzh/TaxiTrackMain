@@ -216,10 +216,7 @@ void Window::trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMaterialTe
         progressLayout->addWidget(title);
 
         QtMaterialProgress *progressBar = new QtMaterialProgress;
-        progressBar->setProgressType(Material::ProgressType::DeterminateProgress);
-        progressBar->setValue(0);
-        progressBar->setMinimum(0);
-        progressBar->setMaximum(10357);
+        progressBar->setProgressType(Material::ProgressType::IndeterminateProgress);
         progressBar->setTextVisible(true);
         progressLayout->addWidget(progressBar);
         dialog->setWindowLayout(progressLayout);
@@ -232,14 +229,12 @@ void Window::trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMaterialTe
         QEventLoop loop;
         QFutureWatcher<int> watcher;
         connect(&watcher, &QFutureWatcher<int>::finished, &loop, &QEventLoop::quit);
-        for (int i = 1; i <= 10357; ++i) {
-            // 立即 connect
-            QFuture<int> future = QtConcurrent::run(std::bind(&TrafficBetweenTwoRect::readFileInput, i, a1longitude, a1latitude, a2longitude, a2latitude,
-                                                    b1longitude, b1latitude, b2longitude, b2latitude));
-            watcher.setFuture(future);
-            loop.exec();
-            progressBar->setValue(i);
-        }
+        // 立即 connect
+        QFuture<int> future = QtConcurrent::run(std::bind(&TrafficBetweenTwoRect::readFileInput, a1longitude, a1latitude, a2longitude, a2latitude,
+                                                b1longitude, b1latitude, b2longitude, b2latitude));
+        watcher.setFuture(future);
+        loop.exec();
+
         dialog->close();
         delete dialog;
 
@@ -328,7 +323,7 @@ void Window::trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMaterialTe
         buttons->addWidget(btnAnalyze);
         chartView = new QChartView;
         chartView->setMinimumHeight(600);
-        chartView->setMinimumWidth(1280);
+        chartView->setMinimumWidth(1440);
         layout->addWidget(chartView);
         connect(btnAnalyze, &QtMaterialFlatButton::clicked, this, [=]() {
             int **result;
@@ -502,10 +497,7 @@ void Window::singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTextFi
         progressLayout->addWidget(title);
 
         QtMaterialProgress *progressBar = new QtMaterialProgress;
-        progressBar->setProgressType(Material::ProgressType::DeterminateProgress);
-        progressBar->setValue(0);
-        progressBar->setMinimum(0);
-        progressBar->setMaximum(10357);
+        progressBar->setProgressType(Material::ProgressType::IndeterminateProgress);
         progressBar->setTextVisible(true);
         progressLayout->addWidget(progressBar);
         dialog->setWindowLayout(progressLayout);
@@ -518,14 +510,11 @@ void Window::singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTextFi
         QEventLoop loop;
         QFutureWatcher<int> watcher;
         connect(&watcher, &QFutureWatcher<int>::finished, &loop, &QEventLoop::quit);
-        for (int i = 1; i <= 10357; ++i) {
-            // 立即 connect
-            //TrafficBetw
-            QFuture<int> future = QtConcurrent::run(&SingleRectTraffic::readFileInput, i, a1longitude, a1latitude, a2longitude, a2latitude);
-            watcher.setFuture(future);
-            loop.exec();
-            progressBar->setValue(i);
-        }
+        // 立即 connect
+        QFuture<int> future = QtConcurrent::run(&SingleRectTraffic::readFileInput, a1longitude, a1latitude, a2longitude, a2latitude);
+        watcher.setFuture(future);
+        loop.exec();
+
         dialog->close();
         delete dialog;
 
@@ -608,7 +597,7 @@ void Window::singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTextFi
         buttons->addWidget(btnAnalyze);
         chartView = new QChartView;
         chartView->setMinimumHeight(600);
-        chartView->setMinimumWidth(1280);
+        chartView->setMinimumWidth(1440);
         layout->addWidget(chartView);
         connect(btnAnalyze, &QtMaterialFlatButton::clicked, this, [=]() {
             int **result;
@@ -760,11 +749,7 @@ void Window::wholeCityFrequencyAnalysisWin2(QtMaterialTextField *kField, QtMater
         progressLayout->addWidget(title);
 
         QtMaterialProgress *progressBar = new QtMaterialProgress;
-        progressBar->setProgressType(Material::ProgressType::DeterminateProgress);
-        progressBar->setValue(0);
-        progressBar->setMinimum(0);
-        progressBar->setMaximum(10357);
-        progressBar->setTextVisible(true);
+        progressBar->setProgressType(Material::ProgressType::IndeterminateProgress);
         progressLayout->addWidget(progressBar);
         dialog->setWindowLayout(progressLayout);
         dialog->show();
@@ -776,14 +761,10 @@ void Window::wholeCityFrequencyAnalysisWin2(QtMaterialTextField *kField, QtMater
         QEventLoop loop;
         QFutureWatcher<int> watcher;
         connect(&watcher, &QFutureWatcher<int>::finished, &loop, &QEventLoop::quit);
-        for (int i = 1; i <= 10357; ++i) {
-            // 立即 connect
-            //TrafficBetw
-            QFuture<int> future = QtConcurrent::run(&WholeCityFrequencyAnalysis::readInput, i, x, k);
-            watcher.setFuture(future);
-            loop.exec();
-            progressBar->setValue(i);
-        }
+        // 立即 connect
+        QFuture<int> future = QtConcurrent::run(&WholeCityFrequencyAnalysis::readInput, x, k);
+        watcher.setFuture(future);
+        loop.exec();
         dialog->close();
         delete dialog;
 
@@ -1003,11 +984,7 @@ void Window::rectFrequencyAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTe
         progressLayout->addWidget(title);
 
         QtMaterialProgress *progressBar = new QtMaterialProgress;
-        progressBar->setProgressType(Material::ProgressType::DeterminateProgress);
-        progressBar->setValue(0);
-        progressBar->setMinimum(0);
-        progressBar->setMaximum(10357);
-        progressBar->setTextVisible(true);
+        progressBar->setProgressType(Material::ProgressType::IndeterminateProgress);
         progressLayout->addWidget(progressBar);
         dialog->setWindowLayout(progressLayout);
         dialog->show();
@@ -1017,16 +994,12 @@ void Window::rectFrequencyAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTe
         QEventLoop loop;
         QFutureWatcher<int> watcher;
         connect(&watcher, &QFutureWatcher<int>::finished, &loop, &QEventLoop::quit);
-        for (int i = 1; i <= 10357; ++i) {
-            // 立即 connect
-            //TrafficBetw
-            QFuture<int> future = QtConcurrent::run(std::bind(&RectFrequencyAnalysis::readFileInput, i,
-                                                              a1longitude, a1latitude,a2longitude, a2latitude,
-                                                              b1longitude, b1latitude, b2longitude, b2latitude));
-            watcher.setFuture(future);
-            loop.exec();
-            progressBar->setValue(i);
-        }
+        // 立即 connect
+        QFuture<int> future = QtConcurrent::run(std::bind(&RectFrequencyAnalysis::readFileInput,
+                                                          a1longitude, a1latitude,a2longitude, a2latitude,
+                                                          b1longitude, b1latitude, b2longitude, b2latitude));
+        watcher.setFuture(future);
+        loop.exec();
         dialog->close();
         delete dialog;
 
@@ -1302,11 +1275,7 @@ void Window::travelTimeAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTextF
         progressLayout->addWidget(title);
 
         QtMaterialProgress *progressBar = new QtMaterialProgress;
-        progressBar->setProgressType(Material::ProgressType::DeterminateProgress);
-        progressBar->setValue(0);
-        progressBar->setMinimum(0);
-        progressBar->setMaximum(10357);
-        progressBar->setTextVisible(true);
+        progressBar->setProgressType(Material::ProgressType::IndeterminateProgress);
         progressLayout->addWidget(progressBar);
         dialog->setWindowLayout(progressLayout);
         dialog->show();
@@ -1320,17 +1289,14 @@ void Window::travelTimeAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTextF
         QEventLoop loop;
         QFutureWatcher<int> watcher;
         connect(&watcher, &QFutureWatcher<int>::finished, &loop, &QEventLoop::quit);
-        for (int i = 1; i <= 10357; ++i) {
-            // 立即 connect
-            //TrafficBetw
-            QFuture<int> future = QtConcurrent::run(std::bind(&TravelTimeAnalysis::readFileInput, i,
-                                                              a1longitude, a1latitude,a2longitude, a2latitude,
-                                                              b1longitude, b1latitude, b2longitude, b2latitude,
-                                                              interval));
-            watcher.setFuture(future);
-            loop.exec();
-            progressBar->setValue(i);
-        }
+        // 立即 connect
+        QFuture<int> future = QtConcurrent::run(std::bind(&TravelTimeAnalysis::readFileInput,
+                                                          a1longitude, a1latitude,a2longitude, a2latitude,
+                                                          b1longitude, b1latitude, b2longitude, b2latitude,
+                                                          interval));
+        watcher.setFuture(future);
+        loop.exec();
+
         dialog->close();
         delete dialog;
 

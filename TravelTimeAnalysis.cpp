@@ -15,180 +15,181 @@ inline bool isInRectangle(float lefttopLon, float lefttopLat, float rightbottomL
 }
 
 
-int readFileInput(int taxiNo, float a1longitude, float a1latitude, float a2longitude, float a2latitude,
+int readFileInput(float a1longitude, float a1latitude, float a2longitude, float a2latitude,
                    float b1longitude, float b1latitude, float b2longitude, float b2latitude, int interval) {
     char fileName[40];
-    sprintf(fileName, "%s/taxi%d.txt", TAXI_MATCH_PATH, taxiNo);
-    ifstream input(fileName);
-    if (!input) {
-        //cout << "No file input " << fileName << '\n';
-        return -1;
-        //cout << "Error: cant open input file! " << std::endl;
-        //abort();
-    }
-    char buffer[128];
-    // 2008-02-02 15:36:08 候选点经度,候选点纬度 起点经度,起点纬度 终点经度,终点纬度 道路id,道路编号及名称
-    // 道路 id 取值在 [0, 17067]
-    char number[20];
-    short status = NOT_STARTED; // 上次的状态：0 - 尚未开始到 A，或已到达 B | 1 - 进入 A | 2 - 从 A 离开了
-    float lastSrcLon = 0, lastSrcLat = 0, lastDestLon = 0, lastDestLat = 0;
-
-    short currentStartDay, currentStartHour, currentStartMinute, currentStartSecond;
-    list<RoadSegment *> *lastRoad = new list<RoadSegment *>;
-    while (input.getline(buffer, 128)) { // G1那一行估计有 126 大小
-        short day = buffer[9] - '0';
-        short hour = (buffer[11] - '0') * 10 + (buffer[12] - '0');
-        short minute = (buffer[14] - '0') * 10 + (buffer[15] - '0');
-        short second = (buffer[17] - '0') * 10 + (buffer[18] - '0');
-        int i = 20, j = 0;
-
-        // 先读取候选点，判断是否在矩形中
-        while (buffer[i] != ',') {
-            number[j++] = buffer[i++];
+    for (int taxiNo = 1; taxiNo <= 10357; ++taxiNo) {
+        sprintf(fileName, "%s/taxi%d.txt", TAXI_MATCH_PATH, taxiNo);
+        ifstream input(fileName);
+        if (!input) {
+            //cout << "No file input " << fileName << '\n';
+            //return -1;
+            continue;
         }
-        number[j] = 0;
-        float candidateLon;
-        sscanf(number, "%f", &candidateLon);
+        char buffer[128];
+        // 2008-02-02 15:36:08 候选点经度,候选点纬度 起点经度,起点纬度 终点经度,终点纬度 道路id,道路编号及名称
+        // 道路 id 取值在 [0, 17067]
+        char number[20];
+        short status = NOT_STARTED; // 上次的状态：0 - 尚未开始到 A，或已到达 B | 1 - 进入 A | 2 - 从 A 离开了
+        float lastSrcLon = 0, lastSrcLat = 0, lastDestLon = 0, lastDestLat = 0;
 
-        ++i; j = 0;
-        while (buffer[i] != ' ') { // 候选点纬度
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float candidateLat;
-        sscanf(number, "%f", &candidateLat);
+        short currentStartDay, currentStartHour, currentStartMinute, currentStartSecond;
+        list<RoadSegment *> *lastRoad = new list<RoadSegment *>;
+        while (input.getline(buffer, 128)) { // G1那一行估计有 126 大小
+            short day = buffer[9] - '0';
+            short hour = (buffer[11] - '0') * 10 + (buffer[12] - '0');
+            short minute = (buffer[14] - '0') * 10 + (buffer[15] - '0');
+            short second = (buffer[17] - '0') * 10 + (buffer[18] - '0');
+            int i = 20, j = 0;
 
-        ++i; j = 0;
-        while (buffer[i] != ',') { // 起点经度
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float sourceLon;
-        sscanf(number, "%f", &sourceLon);
+            // 先读取候选点，判断是否在矩形中
+            while (buffer[i] != ',') {
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            float candidateLon;
+            sscanf(number, "%f", &candidateLon);
 
-        ++i; j = 0;// 起点纬度
-        while (buffer[i] != ' ') {
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float sourceLat;
-        sscanf(number, "%f", &sourceLat);
-
-        ++i; j = 0;
-        while (buffer[i] != ',') { // 终点经度
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float destLon;
-        sscanf(number, "%f", &destLon);
-
-        ++i; j = 0;// 终点纬度
-        while (buffer[i] != ' ') {
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float destLat;
-        sscanf(number, "%f", &destLat);
-
-        // 和上次是同一路段
-        bool isTheSameRoad = (sourceLon == lastSrcLon && destLon == lastDestLon && sourceLat == lastSrcLat && destLat == lastDestLat)
-           || (sourceLon == lastDestLon && destLon == lastSrcLon && sourceLat == lastDestLat && destLat == lastSrcLat);
-        lastSrcLon = sourceLon; lastSrcLat = sourceLat; lastDestLon = destLon; lastDestLat = destLat;
-
-        ++i; j = 0;
-        while (buffer[i] != ',') {
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        int roadId;
-        sscanf(number, "%d", &roadId);
-
-        if (nameTable[roadId] == nullptr) {
             ++i; j = 0;
-            nameTable[roadId] = new char[32];
-            while (buffer[i] != 0) {
-                nameTable[roadId][j++] = buffer[i++];
+            while (buffer[i] != ' ') { // 候选点纬度
+                number[j++] = buffer[i++];
             }
-            nameTable[roadId][j] = 0;
-        }
+            number[j] = 0;
+            float candidateLat;
+            sscanf(number, "%f", &candidateLat);
 
-        if (isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, candidateLon, candidateLat)) {
-            currentStartDay = day; currentStartHour = hour; currentStartMinute = minute; currentStartSecond = second;
-            if (status == IN_START_RECT && isTheSameRoad) continue; // 直接不动（还没出去）
-            if (status == LEAVE_FROM_START_RECT || status == IN_START_RECT) {
-                // 上几段是没用的
-                for (RoadSegment * p : *lastRoad) {
-                    delete p;
+            ++i; j = 0;
+            while (buffer[i] != ',') { // 起点经度
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            float sourceLon;
+            sscanf(number, "%f", &sourceLon);
+
+            ++i; j = 0;// 起点纬度
+            while (buffer[i] != ' ') {
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            float sourceLat;
+            sscanf(number, "%f", &sourceLat);
+
+            ++i; j = 0;
+            while (buffer[i] != ',') { // 终点经度
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            float destLon;
+            sscanf(number, "%f", &destLon);
+
+            ++i; j = 0;// 终点纬度
+            while (buffer[i] != ' ') {
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            float destLat;
+            sscanf(number, "%f", &destLat);
+
+            // 和上次是同一路段
+            bool isTheSameRoad = (sourceLon == lastSrcLon && destLon == lastDestLon && sourceLat == lastSrcLat && destLat == lastDestLat)
+               || (sourceLon == lastDestLon && destLon == lastSrcLon && sourceLat == lastDestLat && destLat == lastSrcLat);
+            lastSrcLon = sourceLon; lastSrcLat = sourceLat; lastDestLon = destLon; lastDestLat = destLat;
+
+            ++i; j = 0;
+            while (buffer[i] != ',') {
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            int roadId;
+            sscanf(number, "%d", &roadId);
+
+            if (nameTable[roadId] == nullptr) {
+                ++i; j = 0;
+                nameTable[roadId] = new char[32];
+                while (buffer[i] != 0) {
+                    nameTable[roadId][j++] = buffer[i++];
                 }
-                lastRoad->clear();
+                nameTable[roadId][j] = 0;
             }
 
-
-            status = IN_START_RECT;
-            lastRoad->emplace_back(new RoadSegment(roadId, sourceLon, sourceLat, destLon, destLat));
-
-            // cout << "CurrentStart " << currentStartDay<< ' ' <<currentStartHour<< ' ' <<currentStartMinute<< ' ' <<currentStartSecond<<'\n';
-
-        } else if (isInRectangle(b1longitude, b1latitude, b2longitude, b2latitude, candidateLon, candidateLat)) {
-            if (status == IN_START_RECT || status == LEAVE_FROM_START_RECT) {
-                // 到达终点了
-                status = NOT_STARTED;
-                if (!isTheSameRoad)
-                    lastRoad->emplace_back(new RoadSegment(roadId, sourceLon, sourceLat, destLon, destLat));
-                // 判断是否是同一组的，即天数是否一致，小时数是否在同一组（前闭后开，所以直接取商）
-                if (day == currentStartDay && (hour / interval == currentStartHour / interval)) {
-                    if (second < currentStartSecond) {
-                        second += 60;
-                        minute -= 1;
+            if (isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, candidateLon, candidateLat)) {
+                currentStartDay = day; currentStartHour = hour; currentStartMinute = minute; currentStartSecond = second;
+                if (status == IN_START_RECT && isTheSameRoad) continue; // 直接不动（还没出去）
+                if (status == LEAVE_FROM_START_RECT || status == IN_START_RECT) {
+                    // 上几段是没用的
+                    for (RoadSegment * p : *lastRoad) {
+                        delete p;
                     }
-                    second -= currentStartSecond;
-                    if (minute < currentStartMinute) {
-                        minute += 60;
-                        hour -= 1;
-                    }
-                    minute -= currentStartMinute;
-                    if (hour < currentStartHour) {
-                        hour += 24;
-                        day -= 1;
-                    }
-                    hour -= currentStartHour;
-                    day -= currentStartDay;
-                    if (hour < fastestTimes[currentStartHour / interval].fastestHour || (hour == fastestTimes[currentStartHour / interval].fastestHour && (minute < fastestTimes[currentStartHour / interval].fastestMinute
-                    || (minute == fastestTimes[currentStartHour / interval].fastestMinute && second < fastestTimes[currentStartHour / interval].fastestSecond)))) {
-                        // cout << "Fastest changed from " << fastestDay << ' ' << fastestHour << ' ' << fastestMinute << ' ' << fastestSecond << " to " << day<< ' ' << hour<< ' ' <<minute << ' ' <<second <<'\n';
-                        fastestTimes[currentStartHour / interval].taxiNo = taxiNo; fastestTimes[currentStartHour / interval].fastestHour = hour; fastestTimes[currentStartHour / interval].fastestMinute = minute; fastestTimes[currentStartHour / interval].fastestSecond = second;
-                        if (fastestRoads[currentStartHour / interval] != nullptr)
-                            for (RoadSegment * p : *fastestRoads[currentStartHour / interval]) {
-                                delete p;
-                            }
-                        delete fastestRoads[currentStartHour / interval];
-                        fastestRoads[currentStartHour / interval] = lastRoad;
-                        lastRoad = new list<RoadSegment *>;
-                        continue;
-                    }
+                    lastRoad->clear();
                 }
-                // 不符合加入 fastestRoads 标准的就删去
-                for (RoadSegment * p : *lastRoad) {
-                    delete p;
-                }
-                lastRoad->clear();
-//if (day == 0 && hour == 0 && minute == 0 && second == 2) {cout << taxiNo << ' ' << currentStartDay << ',' << currentStartHour << ',' << currentStartMinute << ',' << currentStartSecond << '\n';abort();}
-            }
-        } else if (status == LEAVE_FROM_START_RECT || status == IN_START_RECT) {
-            status = LEAVE_FROM_START_RECT;
-            if (!isTheSameRoad)
+
+
+                status = IN_START_RECT;
                 lastRoad->emplace_back(new RoadSegment(roadId, sourceLon, sourceLat, destLon, destLat));
 
+                // cout << "CurrentStart " << currentStartDay<< ' ' <<currentStartHour<< ' ' <<currentStartMinute<< ' ' <<currentStartSecond<<'\n';
+
+            } else if (isInRectangle(b1longitude, b1latitude, b2longitude, b2latitude, candidateLon, candidateLat)) {
+                if (status == IN_START_RECT || status == LEAVE_FROM_START_RECT) {
+                    // 到达终点了
+                    status = NOT_STARTED;
+                    if (!isTheSameRoad)
+                        lastRoad->emplace_back(new RoadSegment(roadId, sourceLon, sourceLat, destLon, destLat));
+                    // 判断是否是同一组的，即天数是否一致，小时数是否在同一组（前闭后开，所以直接取商）
+                    if (day == currentStartDay && (hour / interval == currentStartHour / interval)) {
+                        if (second < currentStartSecond) {
+                            second += 60;
+                            minute -= 1;
+                        }
+                        second -= currentStartSecond;
+                        if (minute < currentStartMinute) {
+                            minute += 60;
+                            hour -= 1;
+                        }
+                        minute -= currentStartMinute;
+                        if (hour < currentStartHour) {
+                            hour += 24;
+                            day -= 1;
+                        }
+                        hour -= currentStartHour;
+                        day -= currentStartDay;
+                        if (hour < fastestTimes[currentStartHour / interval].fastestHour || (hour == fastestTimes[currentStartHour / interval].fastestHour && (minute < fastestTimes[currentStartHour / interval].fastestMinute
+                        || (minute == fastestTimes[currentStartHour / interval].fastestMinute && second < fastestTimes[currentStartHour / interval].fastestSecond)))) {
+                            // cout << "Fastest changed from " << fastestDay << ' ' << fastestHour << ' ' << fastestMinute << ' ' << fastestSecond << " to " << day<< ' ' << hour<< ' ' <<minute << ' ' <<second <<'\n';
+                            fastestTimes[currentStartHour / interval].taxiNo = taxiNo; fastestTimes[currentStartHour / interval].fastestHour = hour; fastestTimes[currentStartHour / interval].fastestMinute = minute; fastestTimes[currentStartHour / interval].fastestSecond = second;
+                            if (fastestRoads[currentStartHour / interval] != nullptr)
+                                for (RoadSegment * p : *fastestRoads[currentStartHour / interval]) {
+                                    delete p;
+                                }
+                            delete fastestRoads[currentStartHour / interval];
+                            fastestRoads[currentStartHour / interval] = lastRoad;
+                            lastRoad = new list<RoadSegment *>;
+                            continue;
+                        }
+                    }
+                    // 不符合加入 fastestRoads 标准的就删去
+                    for (RoadSegment * p : *lastRoad) {
+                        delete p;
+                    }
+                    lastRoad->clear();
+//if     (day == 0 && hour == 0 && minute == 0 && second == 2) {cout << taxiNo << ' ' << currentStartDay << ',' << currentStartHour << ',' << currentStartMinute << ',' << currentStartSecond << '\n';abort();}
+                }
+            } else if (status == LEAVE_FROM_START_RECT || status == IN_START_RECT) {
+                status = LEAVE_FROM_START_RECT;
+                if (!isTheSameRoad)
+                    lastRoad->emplace_back(new RoadSegment(roadId, sourceLon, sourceLat, destLon, destLat));
+
+            }
+            //cout<<candidateLon<<','<<candidateLat<<','<<sourceLon<<','<<sourceLat<<' '<<destLon<<','<<destLat<<endl;
+
         }
-        //cout<<candidateLon<<','<<candidateLat<<','<<sourceLon<<','<<sourceLat<<' '<<destLon<<','<<destLat<<endl;
+        input.close();
 
+        for (RoadSegment *p : *lastRoad) {
+            delete p;
+        }
+        delete lastRoad;
     }
-    input.close();
-
-    for (RoadSegment *p : *lastRoad) {
-        delete p;
-    }
-    delete lastRoad;
     return 0;
 }
 /*int main() {

@@ -19,6 +19,6 @@ struct RoadFreqCmp {
 };
 namespace WholeCityFrequencyAnalysis {
 extern list<RoadItem *> *frequency;
-int readInput(int taxiNo, float minDistance, int itemNum);
+int readInput(float minDistance, int itemNum);
 void increaseFrequency(short roadId, float sourceLon, float sourceLat, float destLon, float destLat);
 }

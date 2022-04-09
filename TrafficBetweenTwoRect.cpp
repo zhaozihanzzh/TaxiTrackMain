@@ -1,7 +1,6 @@
 ﻿// 指定两个矩形区域，统计在不同的时间段，往来这两个区域之间的车流量的变化
 // 关键：1. 不同时间段 2. 往来分离
 // 先读原始轨迹文件，得出往来的车辆的起始终止时间；再进行分析，可以只按小时统计，得出车流量随小时的分布；也可以让用户自己指定一个时间段
-// TODO:如果有空，可以把输出的结果显示成统计图
 #include "TrafficBetweenTwoRect.hpp"
 extern const char *TAXI_LOG_PATH;
 
@@ -17,81 +16,82 @@ inline bool isInTimeInterval(short hour, short min, short sec, short startHour, 
     return (mergedTime >= startSec + (startMin << 7) + (startHour << 14)
         && mergedTime <= endSec + (endMin << 7) + (endHour << 14));
 }
-int readFileInput(int taxiNo, float a1longitude, float a1latitude, float a2longitude, float a2latitude, float b1longitude,
+int readFileInput(float a1longitude, float a1latitude, float a2longitude, float a2latitude, float b1longitude,
                    float b1latitude, float b2longitude, float b2latitude) {
-    char fileName[40];
-    sprintf(fileName, "%s/%d.txt", TAXI_LOG_PATH, taxiNo);
-    ifstream input(fileName);
-    if (!input) {
-        cout << "No input " << fileName << '\n';
-        return -1;
-        //cout << "Error: cant open " << fileName << std::endl;
-        //abort();
-    }
-    char buffer[50];
-    // 1,2008-02-02 15:36:08,实际位置经度,实际位置纬度 
-    char number[20];
-    bool isLeave = false; // 往 (A->B)
-    bool isCome = false; // 来 (B->A)
-    short last_day = -1, last_hour = -1, last_minute = -1, last_second = -1;
-    float last_lat = 0, last_lon = 0;
-    short currentStartDay, currentStartHour, currentStartMinute, currentStartSecond;
-    while (input.getline(buffer, 50)) {
-        int i = 0, j = 0;
-        while (buffer[i] != ',' && buffer[i] != 0) ++i;
-        if (buffer[i] == 0) return taxiNo;
-        short day = buffer[i + 10] - '0';
-        short hour = (buffer[i + 12] - '0') * 10 + (buffer[i + 13] - '0');
-        short minute = (buffer[i + 15] - '0') * 10 + (buffer[i + 16] - '0');
-        short second = (buffer[i + 18] - '0') * 10 + (buffer[i + 19] - '0');
-        
-        if (day == last_day && hour == last_hour && minute == last_minute && second == last_second) {
+    for (int taxiNo = 1; taxiNo <= 10357; ++taxiNo) {
+        char fileName[40];
+        sprintf(fileName, "%s/%d.txt", TAXI_LOG_PATH, taxiNo);
+        ifstream input(fileName);
+        if (!input) {
+            //cout << "No input " << fileName << '\n';
             continue;
+            //abort();
         }
-        last_day = day; last_hour = hour; last_minute = minute; last_second = second;
+        char buffer[50];
+        // 1,2008-02-02 15:36:08,实际位置经度,实际位置纬度
+        char number[20];
+        bool isLeave = false; // 往 (A->B)
+        bool isCome = false; // 来 (B->A)
+        short last_day = -1, last_hour = -1, last_minute = -1, last_second = -1;
+        float last_lat = 0, last_lon = 0;
+        short currentStartDay, currentStartHour, currentStartMinute, currentStartSecond;
+        while (input.getline(buffer, 50)) {
+            int i = 0, j = 0;
+            while (buffer[i] != ',' && buffer[i] != 0) ++i;
+            if (buffer[i] == 0) {break;}//return taxiNo;
+            short day = buffer[i + 10] - '0';
+            short hour = (buffer[i + 12] - '0') * 10 + (buffer[i + 13] - '0');
+            short minute = (buffer[i + 15] - '0') * 10 + (buffer[i + 16] - '0');
+            short second = (buffer[i + 18] - '0') * 10 + (buffer[i + 19] - '0');
 
-
-        i += 21;
-        while (buffer[i] != ',') {
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float longitude;
-        sscanf(number, "%f", &longitude);
-
-        ++i; j = 0;
-        while (buffer[i] != 0) { // 纬度
-            number[j++] = buffer[i++];
-        }
-        number[j] = 0;
-        float latitude;
-        sscanf(number, "%f", &latitude);
-
-        if ((latitude == last_lat && longitude == last_lon) || latitude < 39.4 || latitude > 41.1 || longitude < 115.4 || longitude > 117.6) {
-            continue; // 定位有问题，忽略此点（不在北京市）
-        }
-        last_lat = latitude; last_lon = longitude;
-        
-
-        if (isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, longitude, latitude)) {
-            if (isCome) {
-                trafficList.emplace_back(currentStartDay, currentStartHour, currentStartMinute, currentStartSecond, day, hour, minute, second, false);
-                isCome = false;
+            if (day == last_day && hour == last_hour && minute == last_minute && second == last_second) {
+                continue;
             }
-            currentStartDay = day; currentStartHour = hour; currentStartMinute = minute; currentStartSecond = second;
-            isLeave = true;
-        } else if (isInRectangle(b1longitude, b1latitude, b2longitude, b2latitude, longitude, latitude)) {
-            if (isLeave) {
-                trafficList.emplace_back(currentStartDay, currentStartHour, currentStartMinute, currentStartSecond, day, hour, minute, second, true);
-                isLeave = false;
+            last_day = day; last_hour = hour; last_minute = minute; last_second = second;
+
+
+            i += 21;
+            while (buffer[i] != ',') {
+                number[j++] = buffer[i++];
             }
-            currentStartDay = day; currentStartHour = hour; currentStartMinute = minute; currentStartSecond = second;
-            isCome = true;
+            number[j] = 0;
+            float longitude;
+            sscanf(number, "%f", &longitude);
+
+            ++i; j = 0;
+            while (buffer[i] != 0) { // 纬度
+                number[j++] = buffer[i++];
+            }
+            number[j] = 0;
+            float latitude;
+            sscanf(number, "%f", &latitude);
+
+            if ((latitude == last_lat && longitude == last_lon) || latitude < 39.4 || latitude > 41.1 || longitude < 115.4 || longitude > 117.6) {
+                continue; // 定位有问题，忽略此点（不在北京市）
+            }
+            last_lat = latitude; last_lon = longitude;
+
+
+            if (isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, longitude, latitude)) {
+                if (isCome) {
+                    trafficList.emplace_back(currentStartDay, currentStartHour, currentStartMinute, currentStartSecond, day, hour, minute, second, false);
+                    isCome = false;
+                }
+                currentStartDay = day; currentStartHour = hour; currentStartMinute = minute; currentStartSecond = second;
+                isLeave = true;
+            } else if (isInRectangle(b1longitude, b1latitude, b2longitude, b2latitude, longitude, latitude)) {
+                if (isLeave) {
+                    trafficList.emplace_back(currentStartDay, currentStartHour, currentStartMinute, currentStartSecond, day, hour, minute, second, true);
+                    isLeave = false;
+                }
+                currentStartDay = day; currentStartHour = hour; currentStartMinute = minute; currentStartSecond = second;
+                isCome = true;
+            }
+
         }
-        
+        input.close();
     }
-    input.close();
-    return taxiNo;
+    return 0;
 }
 // 传回指针，只销毁第一层
 int** freqPerDay(short startHour, short startMinute, short startSecond, short endHour, short endMinute, short endSecond) {
