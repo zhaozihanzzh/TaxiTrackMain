@@ -1,39 +1,48 @@
-﻿#ifndef WINDOW_H
-#define WINDOW_H
+﻿#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QtWebEngineWidgets>
+#include"dtwindow.h"
+#include"fwczwindow.h"
+#include"mdfxwindow.h"
 #include <QtCharts/QChartView>
+#include <QStackedLayout>
 #include "components/qtmaterialdialog.h"
 #include "components/qtmaterialtextfield.h"
+namespace Ui {
+class MainWindow;
+}
 
-QT_BEGIN_NAMESPACE
-namespace Ui { class Window; } // .ui 文件生成的类的命名空间
-QT_END_NAMESPACE
-
-class Window : public QMainWindow
+class MainWindow : public QMainWindow
 {
     Q_OBJECT
- // 宏，必须处于类定义的最前面
+
 public:
-    explicit Window(QWidget *parent = nullptr); // parent 是空指针时说明这个widget 已经处于top-level
-    ~Window();
+    explicit MainWindow(QWidget *parent = 0);
+    ~MainWindow();
 
 private slots:
+    void on_pushButton_clicked();
 
+    void on_pushButton_2_clicked();
 
+    void on_pushButton_3_clicked();
 
     void cancel();
     //void on_actionTest_triggered();
-    void on_actionTrafficBetweenTwoRect_triggered();
-    void on_actionSingleRectTraffic_triggered();
-    void on_actionRectFrequencyAnalysis_triggered();
+    void on_buttonTrafficBetweenTwoRect_clicked();
+    void on_buttonSingleRectTraffic_clicked();
+    void on_buttonRectFrequencyAnalysis_clicked();
 
-    void on_actionWholeCityFrequencyAnalysis_triggered();
-    void on_actionTravelTimeAnalysis_triggered();
+    void on_buttonWholeCityFrequencyAnalysis_clicked();
+    void on_buttonTravelTimeAnalysis_clicked();
 
 private:
-    Ui::Window *ui;
+    Ui::MainWindow *ui;
+    dtWindow dt;
+    fwczWindow fw;
+    mdfxWindow md;
+
     QtMaterialDialog *dialog;
     QStackedLayout *switchArea;
     QtCharts::QChartView *chartView;
@@ -55,4 +64,5 @@ private:
                                 QtMaterialTextField * b2lon, QtMaterialTextField * b2lat,
                                 short interval);
 };
-#endif // WINDOW_H
+
+#endif // MAINWINDOW_H

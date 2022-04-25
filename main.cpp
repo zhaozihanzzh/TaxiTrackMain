@@ -1,4 +1,4 @@
-﻿#include "window.h"
+﻿#include "mainwindow.h"
 
 #include <QApplication> // 所有的 qt 类都有一个以其名字命名的头文件
 #include <QWebEngineView>
@@ -19,9 +19,9 @@ int main(int argc, char *argv[]) // c/c++ 入口点
     memset(nameTable, 0, sizeof(char *) * 19000);
 
     QApplication App(argc, argv); // 这个对象管理的是 Application 层面的资源
-    Window window;
-    //MainWindow w;
-    //w.show();
+    //Window window;
+    MainWindow w;
+    w.show();
     //QWebEngineView *webview = new QWebEngineView();
     //qDebug(QDir::currentPath().toStdString().c_str());
     //webview->
@@ -29,7 +29,7 @@ int main(int argc, char *argv[]) // c/c++ 入口点
     //webview->setWindowTitle(QString::fromLocal8Bit("中文："));
 
     //webview->show();
-    window.show(); // 让 widget 可视
+    //window.show(); // 让 widget 可视
     QtMaterialTheme *theme = new QtMaterialTheme();
     theme->setColor("hover", QColor::fromRgb(0x00, 0x00, 0x00)); // 点击的颜色
     theme->setColor("primary", QColor::fromRgb(0x00, 0x96, 0x88)); // Tab

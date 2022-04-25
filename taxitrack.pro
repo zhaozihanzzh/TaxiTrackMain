@@ -9,6 +9,8 @@ CONFIG += c++11
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    Convert.cpp \
+    PointCollector.cpp \
     RectFrequencyAnalysis.cpp \
     SingleRectTraffic.cpp \
     TrafficBetweenTwoRect.cpp \
@@ -64,13 +66,18 @@ SOURCES += \
     components/qtmaterialtextfield_internal.cpp \
     components/qtmaterialtoggle.cpp \
     components/qtmaterialtoggle_internal.cpp \
+    dtwindow.cpp \
+    fwczwindow.cpp \
     main.cpp \
-    window.cpp
+    mainwindow.cpp \
+    mdfxwindow.cpp
 
 HEADERS += \
+    Convert.h \
     Coordinate.hpp \
     GeographyCalc.hpp \
     LoadRoadMap.hpp \
+    PointCollector.h \
     RectFrequencyAnalysis.hpp \
     SingleRectTraffic.hpp \
     TrafficBetweenTwoRect.hpp \
@@ -156,10 +163,16 @@ HEADERS += \
     components/qtmaterialtoggle.h \
     components/qtmaterialtoggle_internal.h \
     components/qtmaterialtoggle_p.h \
-    window.h
+    dtwindow.h \
+    fwczwindow.h \
+    mainwindow.h \
+    mdfxwindow.h
 
 FORMS += \
-    window.ui
+    dtwindow.ui \
+    fwczwindow.ui \
+    mainwindow.ui \
+    mdfxwindow.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -167,8 +180,7 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
 
 RESOURCES += \
-    resources.qrc \
-    taxitrack.qrc
+    resources.qrc
 
 SUBDIRS += \
     components.pro

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>747</width>
+    <height>577</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>主菜单</string>
+  </property>
+  <widget class="QWidget" name="centralWidget">
+   <layout class="QVBoxLayout" name="verticalLayout">
+    <item>
+     <widget class="QPushButton" name="pushButton">
+      <property name="text">
+       <string>查询轨迹</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="pushButton_2">
+      <property name="text">
+       <string>区域查找</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="pushButton_3">
+      <property name="text">
+       <string>车辆密度</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="buttonTrafficBetweenTwoRect">
+      <property name="text">
+       <string>区域关联分析1</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="buttonSingleRectTraffic">
+      <property name="text">
+       <string>区域关联分析2</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="buttonWholeCityFrequencyAnalysis">
+      <property name="text">
+       <string>频繁路径分析1</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="buttonRectFrequencyAnalysis">
+      <property name="text">
+       <string>频繁路径分析2</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="buttonTravelTimeAnalysis">
+      <property name="text">
+       <string>通行时间分析</string>
+      </property>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menuBar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>747</width>
+     <height>26</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QToolBar" name="mainToolBar">
+   <attribute name="toolBarArea">
+    <enum>TopToolBarArea</enum>
+   </attribute>
+   <attribute name="toolBarBreak">
+    <bool>false</bool>
+   </attribute>
+  </widget>
+  <widget class="QStatusBar" name="statusBar"/>
+  <action name="actionBetweenTwoRect">
+   <property name="text">
+    <string>区域关联分析1</string>
+   </property>
+   <property name="toolTip">
+    <string>指定两个矩形区域，统计在不同的时间段，往来这两个区域之间的车流量的变化。</string>
+   </property>
+  </action>
+  <action name="actionSingleRectTraffic">
+   <property name="text">
+    <string>区域关联分析2</string>
+   </property>
+   <property name="toolTip">
+    <string>指定一个矩形区域，统计往来该矩形区域和其他区域的车流量随时间的变化。</string>
+   </property>
+  </action>
+  <action name="actionTravelTimeAnalysis">
+   <property name="text">
+    <string>通行时间分析</string>
+   </property>
+   <property name="toolTip">
+    <string>给定两个矩形区域A和B，分析在不同的时间段，出租车从A到B的通行时间最短的路径，以及相应的通行时间。</string>
+   </property>
+  </action>
+  <action name="actionWholeCityFrequencyAnalysis">
+   <property name="text">
+    <string>频繁路径分析1</string>
+   </property>
+   <property name="toolTip">
+    <string>一条路径的频繁度可以定义为这条路径上通行的汽车的总数。根据用户给定的参数k，距离参数x，统计在整个城市中，长度超过x的最为频繁的前k个路径。</string>
+   </property>
+  </action>
+  <action name="actionRectFrequencyAnalysis">
+   <property name="text">
+    <string>频繁路径分析2</string>
+   </property>
+   <property name="toolTip">
+    <string>给定两个矩形区域A和B，分析从A到B的最为频繁的前k个通行路径。</string>
+   </property>
+  </action>
+ </widget>
+ <layoutdefault spacing="6" margin="11"/>
+ <resources/>
+ <connections/>
+</ui>

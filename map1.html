@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+	<meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
+	<style type="text/css">
+		<!--body, html,#allmap {width: 100%;height: 100%;overflow: hidden;margin:0;font-family:"微软雅黑";}-->
+		body, html{width: 100%;height: 100%;margin:0;font-family:"微软雅黑";}
+		#allmap{height:100%;width:100%;}
+		#r-result{width:100%;}
+	</style>
+	<script type="text/javascript" src="https://api.map.baidu.com/api?v=3.0&ak=2MGelREmECQIlwa6YuZihdtlPDhIK05K"></script>
+	<script type="text/javascript" src="qwebchannel.js"></script>
+	<title>地图</title>
+</head>
+ 
+<body>
+	<div id="allmap"></div>
+</body>
+ 
+</html>
+<script type="text/javascript">
+	// 百度地图API功能
+	var map = new BMap.Map("allmap",{minZoom:10,maxZoom:21}); // 创建Map实例,设置地图允许的最小/大级别
+	var point = new BMap.Point(116.404, 39.915);
+	var points = new Array();
+	map.centerAndZoom(point,15);
+	map.enableScrollWheelZoom(true);//开启滚轮放大缩小
+	var scaleCtrl = new BMap.ScaleControl();  // 添加比例尺控件
+    map.addControl(scaleCtrl);
+	// var zoomCtrl = new BMap.ZoomControl();  // 添加缩放控件 （只有 GL 版才能用）
+    // map.addControl(zoomCtrl);
+	
+
+	//function performanceTest() {
+	//	for (var i = 0; i < 19717100; ++i) {
+	//		map.addOverlay(new BMap.Marker(new BMap.Point(116+Math.random(), 39+Math.random())));
+	//	}
+	//}
+	//performanceTest();
+	function addline(lon,lat) {
+		points.push(new BMap.Point(lon, lat));
+    }
+	function showTrack() {
+		map.addOverlay(new BMap.Polyline(points, {
+    		strokeColor: 'blue',
+    		strokeWeight: 2,
+    		strokeOpacity: 0.5
+		}));
+	}
+	function beforeBoundChange() {
+		map.clearOverlays();
+	}
+	function boundChanged() {
+		var bounds = map.getBounds();
+		new QWebChannel(qt.webChannelTransport, function(channel) {
+			var webobj = channel.objects.collector;
+			window.foo = webobj;
+			webobj.onBoundChange(map.getZoom(), bounds.getSouthWest().lng, bounds.getNorthEast().lat, bounds.getNorthEast().lng, bounds.getSouthWest().lat);
+		});
+		
+	}
+	function showAllTrack() {
+		map.addEventListener("dragstart", beforeBoundChange);
+		map.addEventListener("zoomstart", beforeBoundChange);
+		map.addEventListener("dragend", boundChanged);
+		map.addEventListener("zoomend", boundChanged);
+		boundChanged();
+	}
+	function showCollection() {
+		var options = {
+            size: BMAP_POINT_SIZE_SMALL,
+            shape: BMAP_POINT_SHAPE_CIRCLE,
+            color: '#D84C29'
+        };
+		map.addOverlay(new BMap.PointCollection(points, options));
+    }
+	function addpoint(lon,lat) {
+		map.addOverlay(new BMap.Marker(new BMap.Point(lon, lat)));
+    }
+	function addPointInCollection(lon, lat) {
+		points.push(new BMap.Point(lon, lat));
+	}
+	function addlabel(lon, lat, times) {
+		map.addOverlay(new BMap.Label(times, {       // 创建文本标注
+		    position: new BMap.Point(lon, lat),                          // 设置标注的地理位置
+		    offset: new BMap.Size(10, 20)           // 设置标注的偏移量
+		}));
+	}
+	
+    function cleanpoint() {
+		points.splice(0); // 清除读出的点
+		map.clearOverlays();
+		map.removeEventListener("dragend", boundChanged);
+		map.removeEventListener("zoomend", boundChanged);
+		map.removeEventListener("dragstart", boundChanged);
+		map.removeEventListener("zoomstart", boundChanged);
+	}
+ 
+</script>

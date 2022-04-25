@@ -1,6 +1,4 @@
-﻿#include "window.h"
-#include "ui_window.h" // 这是window.ui 自动生成的
-#include <QFile>
+﻿#include <QFile>
 #include <QTextStream>
 #include <QLabel>
 #include <cstdio>
@@ -20,6 +18,8 @@
 #include "components/qtmaterialprogress.h"
 #include "components/qtmaterialsnackbar.h"
 
+#include "mainwindow.h"
+#include "ui_mainwindow.h"
 #include "TrafficBetweenTwoRect.hpp"
 #include "SingleRectTraffic.hpp"
 #include "WholeCityFrequencyAnalysis.hpp"
@@ -31,47 +31,42 @@ using std::priority_queue;
 
 extern char** nameTable;
 
-Window::Window(QWidget *parent)
-    : QMainWindow(parent) // 基类构造函数
-    , ui(new Ui::Window) //
+MainWindow::MainWindow(QWidget *parent) :
+    QMainWindow(parent),
+    ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-
-    //ui->
-    //QAction::
-
-    ui->webView->load(QUrl("qrc:/baidumap/index.html"));
-
-    //this->setCentralWidget(ui->textEdit);
+//    connect(ui->pushButton_2,&QPushButton::clicked,this,[=](){
+//        fwcz.show();
+//    });
 }
 
-Window::~Window()
+MainWindow::~MainWindow()
 {
     delete ui;
 }
-
-
-
-/*void Window::on_actionTest_triggered() // 测试按钮，已经被删了
+//点击“查询地图”按钮
+void MainWindow::on_pushButton_clicked()
 {
-    ui->webView->page()->runJavaScript("var polyline = new BMapGL.Polyline([\
-                                       new BMapGL.Point(116.399, 39.910),\
-                                       new BMapGL.Point(116.405, 39.920),\
-                                       new BMapGL.Point(116.423493, 39.907445)], {\
-                                           strokeColor: 'blue',\
-                                           strokeWeight: 2,\
-                                           strokeOpacity: 0.5\
-                                       }\
-                                   );\
-                                   map.addOverlay(polyline);");
-}*/
+    dt.show();
+}
+//点击“区域查找”按钮
+void MainWindow::on_pushButton_2_clicked()
+{
+    fw.show();
+}
+//点击“车辆密度”按钮
+void MainWindow::on_pushButton_3_clicked()
+{
+    md.show();
+}
 
-void Window::cancel() {
+void MainWindow::cancel() {
     //dialog->hideDialog();
     dialog->close();
 }
-void Window::on_actionTrafficBetweenTwoRect_triggered()
-{ 
+void MainWindow::on_buttonTrafficBetweenTwoRect_clicked()
+{
     dialog = new QtMaterialDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setStyleSheet(QString::fromLocal8Bit("QLabel{font-family:微软雅黑;}"));
@@ -139,7 +134,7 @@ void Window::on_actionTrafficBetweenTwoRect_triggered()
     btnCancel->setForegroundColor(QColor(0xd5, 0x00, 0x00));
     btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
     buttons->addWidget(btnCancel);
-    connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+    connect(btnCancel, &QtMaterialFlatButton::clicked, this, &MainWindow::cancel);
     QtMaterialFlatButton *btnNext = new QtMaterialFlatButton(QString::fromLocal8Bit("下一步"));
     btnNext->setForegroundColor(QColor(0x00, 0x96, 0x88));
     btnNext->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
@@ -160,7 +155,7 @@ void Window::on_actionTrafficBetweenTwoRect_triggered()
     //dialog->activateWindow();
 }
 
-void Window::trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
+void MainWindow::trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
                                        QtMaterialTextField * a2lon, QtMaterialTextField * a2lat,
                                        QtMaterialTextField * b1lon, QtMaterialTextField * b1lat,
                                        QtMaterialTextField * b2lon, QtMaterialTextField * b2lat)
@@ -316,7 +311,7 @@ void Window::trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMaterialTe
         btnCancel->setForegroundColor(QColor(0xf4, 0x43, 0x36));
         btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
         buttons->addWidget(btnCancel);
-        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &MainWindow::cancel);
         QtMaterialFlatButton *btnAnalyze = new QtMaterialFlatButton(QString::fromLocal8Bit("分析"));
         btnAnalyze->setForegroundColor(QColor(0x00, 0x96, 0x88));
         btnAnalyze->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
@@ -401,7 +396,7 @@ void Window::trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMaterialTe
 }
 
 // 区域关联分析2
-void Window::on_actionSingleRectTraffic_triggered()
+void MainWindow::on_buttonSingleRectTraffic_clicked()
 {
     dialog = new QtMaterialDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -450,7 +445,7 @@ void Window::on_actionSingleRectTraffic_triggered()
     btnCancel->setForegroundColor(QColor(0xd5, 0x00, 0x00));
     btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
     buttons->addWidget(btnCancel);
-    connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+    connect(btnCancel, &QtMaterialFlatButton::clicked, this, &MainWindow::cancel);
     QtMaterialFlatButton *btnNext = new QtMaterialFlatButton(QString::fromLocal8Bit("下一步"));
     btnNext->setForegroundColor(QColor(0x00, 0x96, 0x88));
     btnNext->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
@@ -467,7 +462,7 @@ void Window::on_actionSingleRectTraffic_triggered()
     dialog->showDialog();
 }
 
-void Window::singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
+void MainWindow::singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
                                    QtMaterialTextField * a2lon, QtMaterialTextField * a2lat)
 {
     if (a1lon->hasAcceptableInput() && a1lat->hasAcceptableInput() && a2lon->hasAcceptableInput()
@@ -590,7 +585,7 @@ void Window::singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTextFi
         btnCancel->setForegroundColor(QColor(0xf4, 0x43, 0x36));
         btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
         buttons->addWidget(btnCancel);
-        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &MainWindow::cancel);
         QtMaterialFlatButton *btnAnalyze = new QtMaterialFlatButton(QString::fromLocal8Bit("分析"));
         btnAnalyze->setForegroundColor(QColor(0x00, 0x96, 0x88));
         btnAnalyze->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
@@ -674,7 +669,7 @@ void Window::singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTextFi
     }
 }
 
-void Window::on_actionWholeCityFrequencyAnalysis_triggered()
+void MainWindow::on_buttonWholeCityFrequencyAnalysis_clicked()
 {
     dialog = new QtMaterialDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -713,7 +708,7 @@ void Window::on_actionWholeCityFrequencyAnalysis_triggered()
     btnCancel->setForegroundColor(QColor(0xd5, 0x00, 0x00));
     btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
     buttons->addWidget(btnCancel);
-    connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+    connect(btnCancel, &QtMaterialFlatButton::clicked, this, &MainWindow::cancel);
     QtMaterialFlatButton *btnAnalyze = new QtMaterialFlatButton(QString::fromLocal8Bit("分析"));
     btnAnalyze->setForegroundColor(QColor(0x00, 0x96, 0x88));
     btnAnalyze->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
@@ -731,7 +726,7 @@ void Window::on_actionWholeCityFrequencyAnalysis_triggered()
     dialog->show();
     dialog->showDialog();
 }
-void Window::wholeCityFrequencyAnalysisWin2(QtMaterialTextField *kField, QtMaterialTextField *xField) {
+void MainWindow::wholeCityFrequencyAnalysisWin2(QtMaterialTextField *kField, QtMaterialTextField *xField) {
     if (kField->hasAcceptableInput() && xField->hasAcceptableInput()) {
         int k = kField->text().toInt();
         float x = xField->text().toFloat();
@@ -825,7 +820,7 @@ void Window::wholeCityFrequencyAnalysisWin2(QtMaterialTextField *kField, QtMater
         QtMaterialFlatButton *btnCancel = new QtMaterialFlatButton(QString::fromLocal8Bit("关闭"));
         btnCancel->setForegroundColor(QColor(0xf4, 0x43, 0x36));
         btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
-        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &MainWindow::cancel);
         buttons->addWidget(btnCancel);
         buttons->setAlignment(Qt::AlignRight);
         layout->addLayout(buttons);
@@ -837,7 +832,7 @@ void Window::wholeCityFrequencyAnalysisWin2(QtMaterialTextField *kField, QtMater
     }
 }
 
-void Window::on_actionRectFrequencyAnalysis_triggered()
+void MainWindow::on_buttonRectFrequencyAnalysis_clicked()
 {
     dialog = new QtMaterialDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -913,7 +908,7 @@ void Window::on_actionRectFrequencyAnalysis_triggered()
     btnCancel->setForegroundColor(QColor(0xd5, 0x00, 0x00));
     btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
     buttons->addWidget(btnCancel);
-    connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+    connect(btnCancel, &QtMaterialFlatButton::clicked, this, &MainWindow::cancel);
     QtMaterialFlatButton *btnNext = new QtMaterialFlatButton(QString::fromLocal8Bit("下一步"));
     btnNext->setForegroundColor(QColor(0x00, 0x96, 0x88));
     btnNext->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
@@ -928,7 +923,7 @@ void Window::on_actionRectFrequencyAnalysis_triggered()
     dialog->showDialog();
 }
 
-void Window::rectFrequencyAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
+void MainWindow::rectFrequencyAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
                                QtMaterialTextField * a2lon, QtMaterialTextField * a2lat,
                                QtMaterialTextField * b1lon, QtMaterialTextField * b1lat,
                                QtMaterialTextField * b2lon, QtMaterialTextField * b2lat,
@@ -1037,7 +1032,7 @@ void Window::rectFrequencyAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTe
                 table->setItem(heap.size() - 1, 0, new QTableWidgetItem(QString::asprintf("%d", heap.top()->freq)));
                 QString track;
                 for (RoadSegment *b : *(heap.top()->roadList)) {
-                    track += QString::asprintf("%s (%f,%f) (%f,%f)", nameTable[b->roadId], b->sourceLon,
+                    track += QString::asprintf("%s (%f,%f) (%f,%f) ", nameTable[b->roadId], b->sourceLon,
                                                b->sourceLat, b->destLon, b->destLat);
                 }
                 table->setItem(heap.size() - 1, 1, new QTableWidgetItem(track));
@@ -1061,7 +1056,7 @@ void Window::rectFrequencyAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTe
         QtMaterialFlatButton *btnCancel = new QtMaterialFlatButton(QString::fromLocal8Bit("关闭"));
         btnCancel->setForegroundColor(QColor(0xf4, 0x43, 0x36));
         btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
-        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &MainWindow::cancel);
         buttons->addWidget(btnCancel);
         buttons->setAlignment(Qt::AlignRight);
         layout->addLayout(buttons);
@@ -1073,7 +1068,7 @@ void Window::rectFrequencyAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTe
     }
 }
 
-void Window::on_actionTravelTimeAnalysis_triggered()
+void MainWindow::on_buttonTravelTimeAnalysis_clicked()
 {
     dialog = new QtMaterialDialog(this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -1201,7 +1196,7 @@ void Window::on_actionTravelTimeAnalysis_triggered()
     btnCancel->setForegroundColor(QColor(0xd5, 0x00, 0x00));
     btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
     buttons->addWidget(btnCancel);
-    connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+    connect(btnCancel, &QtMaterialFlatButton::clicked, this, &MainWindow::cancel);
     QtMaterialFlatButton *btnAnalyze = new QtMaterialFlatButton(QString::fromLocal8Bit("分析"));
     btnAnalyze->setForegroundColor(QColor(0x00, 0x96, 0x88));
     btnAnalyze->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
@@ -1217,7 +1212,7 @@ void Window::on_actionTravelTimeAnalysis_triggered()
 
 }
 
-void Window::travelTimeAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
+void MainWindow::travelTimeAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTextField * a1lat,
                             QtMaterialTextField * a2lon, QtMaterialTextField * a2lat,
                             QtMaterialTextField * b1lon, QtMaterialTextField * b1lat,
                             QtMaterialTextField * b2lon, QtMaterialTextField * b2lat,
@@ -1349,7 +1344,7 @@ void Window::travelTimeAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTextF
         QtMaterialFlatButton *btnCancel = new QtMaterialFlatButton(QString::fromLocal8Bit("关闭"));
         btnCancel->setForegroundColor(QColor(0xf4, 0x43, 0x36));
         btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
-        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &Window::cancel);
+        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &MainWindow::cancel);
         buttons->addWidget(btnCancel);
         buttons->setAlignment(Qt::AlignRight);
         layout->addLayout(buttons);
@@ -1360,3 +1355,4 @@ void Window::travelTimeAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialTextF
         dialog->showDialog();
     }
 }
+
