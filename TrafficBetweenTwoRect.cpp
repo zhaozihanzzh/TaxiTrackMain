@@ -120,7 +120,7 @@ int** freqPerDay(short startHour, short startMinute, short startSecond, short en
         cout << (i + 2) << " Feb: " << comeFreq[i] << ' ';
     }
     cout << '\n';*/
-    int **result = new int*[]{leaveFreq, comeFreq};
+    int **result = new int*[2]{leaveFreq, comeFreq};
     return result;
 }
 // 传回指针，注意销毁两层
@@ -146,7 +146,7 @@ int** freqPerHour(int unit) {
     for (int i = 0; i < groupNum; ++i) {
         cout << (i * unit) << ":00-" << std::min(24, i * unit + unit) << ":00 : " << comeFreq[i] << '\n';
     }*/
-    int **result = new int*[]{leaveFreq, comeFreq};
+    int **result = new int*[2]{leaveFreq, comeFreq};
     return result;
 }
 /*int main() {
