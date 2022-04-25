@@ -1,8 +1,9 @@
-#include "qtmaterialcircularprogress.h"
+﻿#include "qtmaterialcircularprogress.h"
 #include "qtmaterialcircularprogress_p.h"
 #include <QPropertyAnimation>
 #include <QParallelAnimationGroup>
 #include <QPainter>
+#include <QPainterPath>
 #include "qtmaterialcircularprogress_internal.h"
 #include "components/lib/qtmaterialstyle.h"
 

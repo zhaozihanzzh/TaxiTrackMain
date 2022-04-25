@@ -1,6 +1,7 @@
-#include "qtmaterialavatar.h"
+﻿#include "qtmaterialavatar.h"
 #include "qtmaterialavatar_p.h"
 #include <QPainter>
+#include <QPainterPath>
 #include "components/lib/qtmaterialstyle.h"
 
 /*!
