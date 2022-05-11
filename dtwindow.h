@@ -6,6 +6,7 @@
 #include "PointCollector.h"
 
 extern const char *TAXI_LOG_PATH;
+extern const char *TAXI_MATCH_PATH;
 
 namespace Ui
 {

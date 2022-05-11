@@ -93,8 +93,8 @@ void dtWindow::loadFinished(float d)
         //qDebug(file.fileName().toStdString().c_str());
         while (!ts.atEnd())
         {
+
             const std::string &array = ts.readLine().toStdString();
-            //const std::string& buffer = ts.readLine().toStdString();
 
             int i = 0;
 //            获取出租车编号
@@ -122,8 +122,52 @@ void dtWindow::loadFinished(float d)
                 lat[j++] = array.at(i++);
             }
             lat[j] = 0;
-            // 以下注释用于读取 TaxiRoadMatch
-            /*int i = 20, j = 0;
+
+
+            //qDebug(lat);
+//          向地图输出坐标
+            float longitude, latitude;
+            sscanf(log, "%f", &longitude);
+            sscanf(lat, "%f", &latitude);
+
+            convertor.WGS84ToBD09(longitude, latitude, convertedLon, convertedLat);
+            if (convertedLon < 115.7 || convertedLon > 117.4 || convertedLat < 39.4 || convertedLat > 41.6)
+            {
+                continue;
+            }
+            //QString command = QString::asprintf("addline(%f,%f,%f,%f)", convertedSourceLon, convertedSourceLat,convertedDestLon,convertedDestLat);
+            //ui->widget->page()->runJavaScript(command);
+            //ui->widget->page()->runJavaScript(QString::asprintf("addpoint(%f, %f)", convertedDestLon, convertedDestLat));
+            if (d != 0)
+            {
+                ui->widget->page()->runJavaScript(QString::asprintf("addPointInCollection(%f, %f)", convertedLon, convertedLat));
+            }
+            else
+            {
+                collector->addPoint(convertedLon, convertedLat);
+            }
+        }
+        file.close();
+    }
+    if (d != 0)
+    {
+        ui->widget->page()->runJavaScript("showCollection()");
+        // 以下读取 TaxiRoadMatch
+        QFile pathFile(QString("%1/taxi%2.txt").arg(TAXI_MATCH_PATH).arg(d));
+        if (!pathFile.open(QFile::ReadOnly))
+        {
+            QMessageBox::warning(this, "error!", "file error");
+            return;
+        }
+        // 文件过大时，本身轨迹点已经很紧凑，不需要再连线了
+        if (pathFile.size() > 2 * 1024 * 1024) {
+            pathFile.close();
+            return;
+        }
+        QTextStream ts(&pathFile);
+        while (!ts.atEnd()) {
+            const std::string& buffer = ts.readLine().toStdString();
+            int i = 20, j = 0;
             char number[20];
             // 先读取候选点，判断是否在矩形中
             while (buffer[i] != ',') {
@@ -133,7 +177,7 @@ void dtWindow::loadFinished(float d)
             //number[j] = 0;
             //float candidateLon;
             //sscanf(number, "%f", &candidateLon);
-
+            // 我们不打开以上注释，不读取候选点；下面同理
             ++i; j = 0;
             while (buffer[i] != ' ') { // 候选点纬度
                 i++;
@@ -173,37 +217,14 @@ void dtWindow::loadFinished(float d)
             }
             number[j] = 0;
             float destLat;
-            sscanf(number, "%f", &destLat);*/
-
-            //qDebug(lat);
-//          向地图输出坐标
-            float longitude, latitude;
-            sscanf(log, "%f", &longitude);
-            sscanf(lat, "%f", &latitude);
-            //double convertedSourceLon, convertedSourceLat, convertedDestLon, convertedDestLat, convertedCandidateLon, convertedCandidateLat;
-            //convertor.WGS84ToBD09(sourceLon, sourceLat, convertedSourceLon, convertedSourceLat);
-            //convertor.WGS84ToBD09(destLon, destLat, convertedDestLon, convertedDestLat);
-            convertor.WGS84ToBD09(longitude, latitude, convertedLon, convertedLat);
-            if (convertedLon < 115.7 || convertedLon > 117.4 || convertedLat < 39.4 || convertedLat > 41.6)
-            {
-                continue;
-            }
-            //QString command = QString::asprintf("addline(%f,%f,%f,%f)", convertedSourceLon, convertedSourceLat,convertedDestLon,convertedDestLat);
-            //ui->widget->page()->runJavaScript(command);
-            //ui->widget->page()->runJavaScript(QString::asprintf("addpoint(%f, %f)", convertedDestLon, convertedDestLat));
-            if (d != 0)
-            {
-                ui->widget->page()->runJavaScript(QString::asprintf("addline(%f, %f)", convertedLon, convertedLat));
-            }
-            else
-            {
-                collector->addPoint(convertedLon, convertedLat);
-            }
+            sscanf(number, "%f", &destLat);
+            double convertedSourceLon, convertedSourceLat, convertedDestLon, convertedDestLat, convertedCandidateLon, convertedCandidateLat;
+            convertor.WGS84ToBD09(sourceLon, sourceLat, convertedSourceLon, convertedSourceLat);
+            convertor.WGS84ToBD09(destLon, destLat, convertedDestLon, convertedDestLat);
+            ui->widget->page()->runJavaScript(QString::asprintf("addline(%f, %f, %f, %f)", convertedSourceLon, convertedSourceLat, convertedDestLon, convertedDestLat));
+            // 结束
         }
-        file.close();
-    }
-    if (d != 0)
-    {
+        pathFile.close();
         ui->widget->page()->runJavaScript("showTrack()");
     }
     else

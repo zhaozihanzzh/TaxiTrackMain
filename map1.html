@@ -31,7 +31,7 @@
     map.addControl(scaleCtrl);
 	// var zoomCtrl = new BMap.ZoomControl();  // 添加缩放控件 （只有 GL 版才能用）
     // map.addControl(zoomCtrl);
-	
+	var linePoints = new Array();
 
 	//function performanceTest() {
 	//	for (var i = 0; i < 19717100; ++i) {
@@ -39,15 +39,62 @@
 	//	}
 	//}
 	//performanceTest();
-	function addline(lon,lat) {
-		points.push(new BMap.Point(lon, lat));
-    }
 	function showTrack() {
-		map.addOverlay(new BMap.Polyline(points, {
+		map.addOverlay(new BMap.Polyline(linePoints, {
     		strokeColor: 'blue',
     		strokeWeight: 2,
     		strokeOpacity: 0.5
 		}));
+	}
+
+	function addline(lon,lat) {
+		points.push(new BMap.Point(lon, lat));
+    }
+	// 添加一条折线，要尽量与上一次的折线连接起来以提升性能
+	function addline(sourceLon, sourceLat, destLon, destLat) {
+		if (linePoints.length == 0) {
+			// 第一次调用，直接添加
+			linePoints.push(new BMap.Point(sourceLon, sourceLat));
+			linePoints.push(new BMap.Point(destLon, destLat));
+		} else {
+			if (linePoints[linePoints.length - 1].lng == sourceLon && linePoints[linePoints.length - 1].lat == sourceLat) {
+				// 这次的 sourcePoint 和上次的最后一点相同
+				if (!(linePoints[linePoints.length - 2].lng == destLon && linePoints[linePoints.length - 2].lat == destLat))
+					// destPoint 和倒数第二个点不相同，只添加 destPoint（防止重复添加，给后面线段的连接造成困难）
+					linePoints.push(new BMap.Point(destLon, destLat));
+			} else if (linePoints[linePoints.length - 1].lng == destLon && linePoints[linePoints.length - 1].lat == destLat) {
+				// // 这次的 destPoint 和上次的最后一点相同（这里逻辑和上面一样）
+				if (!(linePoints[linePoints.length - 2].lng == sourceLon && linePoints[linePoints.length - 2].lat == sourceLat))
+					// 只添加 sourcePoint
+					linePoints.push(new BMap.Point(sourceLon, sourceLat));
+			} else if (linePoints.length == 2) {
+				// 刚加上第一组点（两个点），添加第二组时却无法与之相连，尝试调整组内两个点的顺序再试
+				var lastLon = linePoints[linePoints.length - 1].lng;
+				var lastLat = linePoints[linePoints.length - 1].lat;
+				linePoints[linePoints.length - 1].lng = linePoints[linePoints.length - 2].lng;
+				linePoints[linePoints.length - 1].lat = linePoints[linePoints.length - 2].lat;
+				linePoints[linePoints.length - 2].lng = lastLon;
+				linePoints[linePoints.length - 2].lat = lastLat;
+				if (linePoints[linePoints.length - 1].lng == sourceLon && linePoints[linePoints.length - 1].lat == sourceLat) {
+					// 交换后 destLon 可以加
+					linePoints.push(new BMap.Point(destLon, destLat));
+				} else if (linePoints[linePoints.length - 1].lng == destLon && linePoints[linePoints.length - 1].lat == destLat) {
+					linePoints.push(new BMap.Point(sourceLon, sourceLat));
+				} else {
+					// 还是连不起来，放弃连接，作为分立的两条线
+					showTrack();
+					linePoints.splice(0);
+					linePoints.push(new BMap.Point(sourceLon, sourceLat));
+					linePoints.push(new BMap.Point(destLon, destLat));	
+				}
+			} else {
+				// 无法连接，作为分立的两条线
+				showTrack();
+				linePoints.splice(0);
+				linePoints.push(new BMap.Point(sourceLon, sourceLat));
+				linePoints.push(new BMap.Point(destLon, destLat));
+			}
+		}
 	}
 	function beforeBoundChange() {
 		map.clearOverlays();
@@ -91,6 +138,7 @@
 	
     function cleanpoint() {
 		points.splice(0); // 清除读出的点
+		linePoints.splice(0);
 		map.clearOverlays();
 		map.removeEventListener("dragend", boundChanged);
 		map.removeEventListener("zoomend", boundChanged);
