@@ -311,7 +311,10 @@ void MainWindow::trafficBetweenTwoRectWin2(QtMaterialTextField * a1lon, QtMateri
         btnCancel->setForegroundColor(QColor(0xf4, 0x43, 0x36));
         btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
         buttons->addWidget(btnCancel);
-        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &MainWindow::cancel);
+        connect(btnCancel, &QtMaterialFlatButton::clicked, this, [=]() {
+            TrafficBetweenTwoRect::trafficList.clear();
+            dialog->close();
+        });
         QtMaterialFlatButton *btnAnalyze = new QtMaterialFlatButton(QString::fromLocal8Bit("分析"));
         btnAnalyze->setForegroundColor(QColor(0x00, 0x96, 0x88));
         btnAnalyze->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
@@ -585,7 +588,10 @@ void MainWindow::singleRectTrafficWin2(QtMaterialTextField * a1lon, QtMaterialTe
         btnCancel->setForegroundColor(QColor(0xf4, 0x43, 0x36));
         btnCancel->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
         buttons->addWidget(btnCancel);
-        connect(btnCancel, &QtMaterialFlatButton::clicked, this, &MainWindow::cancel);
+        connect(btnCancel, &QtMaterialFlatButton::clicked, this, [=]() {
+            SingleRectTraffic::trafficList.clear();
+            dialog->close();
+        });
         QtMaterialFlatButton *btnAnalyze = new QtMaterialFlatButton(QString::fromLocal8Bit("分析"));
         btnAnalyze->setForegroundColor(QColor(0x00, 0x96, 0x88));
         btnAnalyze->setStyleSheet(QString::fromLocal8Bit("QPushButton{font:bold;font-family:微软雅黑;}"));
@@ -1050,6 +1056,7 @@ void MainWindow::rectFrequencyAnalysisWin2(QtMaterialTextField * a1lon, QtMateri
             }
             delete del.roadList;
         }
+        RectFrequencyAnalysis::roadChain.clear();
 
         // 按钮
         QHBoxLayout *buttons = new QHBoxLayout();
@@ -1353,6 +1360,10 @@ void MainWindow::travelTimeAnalysisWin2(QtMaterialTextField * a1lon, QtMaterialT
         // 显示
         dialog->show();
         dialog->showDialog();
+    } else {
+        QtMaterialSnackbar *snackBar = new QtMaterialSnackbar(this);
+        snackBar->addMessage(QString::fromLocal8Bit("输入不满足条件。"));
+        snackBar->show();
     }
 }
 

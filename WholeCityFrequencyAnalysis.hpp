@@ -1,4 +1,6 @@
-﻿#include <list>
+﻿#ifndef WHOLECITYFREQUENCYANANYSIS_HPP
+#define WHOLECITYFREQUENCYANANYSIS_HPP
+#include <list>
 using std::list;
 struct RoadItem {
     RoadItem(short _roadId, float _sourceLon, float _sourceLat, float _destLon, float _destLat, int _freq):
@@ -22,3 +24,4 @@ extern list<RoadItem *> *frequency;
 int readInput(float minDistance, int itemNum);
 void increaseFrequency(short roadId, float sourceLon, float sourceLat, float destLon, float destLat);
 }
+#endif // WHOLECITYFREQUENCYANANYSIS_HPP

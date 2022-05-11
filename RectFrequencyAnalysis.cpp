@@ -3,6 +3,7 @@
 // 取从 A 中“跑出来”的第一条路作为起点，如果有出去后又进来的，那么直接忽略掉；取“跑进 B 的前一条”为终点。
 // 
 #include "RectFrequencyAnalysis.hpp"
+#include <omp.h>
 
 extern char** nameTable;
 extern const char *TAXI_MATCH_PATH;
@@ -30,8 +31,9 @@ bool compareRoadList(const list<RoadSegment *> & roadList1, const list<RoadSegme
 }
 int readFileInput(float a1longitude, float a1latitude, float a2longitude, float a2latitude,
                    float b1longitude, float b1latitude, float b2longitude, float b2latitude) {
-    char fileName[40];
+    #pragma omp parallel for
     for (int taxiNo = 1; taxiNo <= 10357; ++taxiNo) {
+        char fileName[40];
         sprintf(fileName, "%s/taxi%d.txt", TAXI_MATCH_PATH, taxiNo);
         ifstream input(fileName);
         if (!input) {
@@ -42,7 +44,7 @@ int readFileInput(float a1longitude, float a1latitude, float a2longitude, float 
         // 2008-02-02 15:36:08 候选点经度,候选点纬度 起点经度,起点纬度 终点经度,终点纬度 道路id,道路编号及名称
         // 道路 id 取值在 [0, 17067]
         char number[20];
-        short status = 0; // 上次的状态：0 - 尚未开始到 A，或已到达 B | 1 - 进入 A | 2 - 从 A 离开了
+        short status = NOT_STARTED; // 上次的状态：0 - 尚未开始到 A，或已到达 B | 1 - 进入 A | 2 - 从 A 离开了
         float lastSrcLon = 0, lastSrcLat = 0, lastDestLon = 0, lastDestLat = 0;
         list<RoadSegment *> *roadList = new list<RoadSegment *>;
         while (input.getline(buffer, 128)) {
@@ -109,16 +111,17 @@ int readFileInput(float a1longitude, float a1latitude, float a2longitude, float 
             number[j] = 0;
             int roadId;
             sscanf(number, "%d", &roadId);
-
-            if (nameTable[roadId] == nullptr) {
-                ++i; j = 0;
-                nameTable[roadId] = new char[32];
-                while (buffer[i] != 0) {
-                    nameTable[roadId][j++] = buffer[i++];
+            #pragma omp critical (rfa1)
+            {
+                if (nameTable[roadId] == nullptr) {
+                    ++i; j = 0;
+                    nameTable[roadId] = new char[32];
+                    while (buffer[i] != 0) {
+                        nameTable[roadId][j++] = buffer[i++];
+                    }
+                    nameTable[roadId][j] = 0;
                 }
-                nameTable[roadId][j] = 0;
             }
-
             bool srcInA = isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, sourceLon, sourceLat);
             bool destInA = isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, destLon, destLat);
             if (srcInA || destInA) {
@@ -140,19 +143,22 @@ int readFileInput(float a1longitude, float a1latitude, float a2longitude, float 
                     // 到达终点了
                     roadList->emplace_back(new RoadSegment(roadId, sourceLon, sourceLat, destLon, destLat));
                     bool hasFound = false;
-                    for (RoadChain & a : roadChain) {
-                        if (compareRoadList(*(a.roadList), *roadList)) {
-                            ++a.freq;
-                            hasFound = true;
-                            for (list<RoadSegment *>::iterator deleter = roadList->begin(); deleter != roadList->cend(); ++deleter) {
-                                delete *(deleter);
+                    #pragma omp critical (rfa2)
+                    {
+                        for (RoadChain & a : roadChain) {
+                            if (compareRoadList(*(a.roadList), *roadList)) {
+                                ++a.freq;
+                                hasFound = true;
+                                for (list<RoadSegment *>::iterator deleter = roadList->begin(); deleter != roadList->cend(); ++deleter) {
+                                    delete *(deleter);
+                                }
+                                delete roadList;
+                                break;
                             }
-                            delete roadList;
-                            break;
                         }
-                    }
-                    if (!hasFound) {
-                        roadChain.emplace_back(roadList, 1);
+                        if (!hasFound) {
+                            roadChain.emplace_back(roadList, 1);
+                        }
                     }
                     status = NOT_STARTED;
                     roadList = new list<RoadSegment *>;

@@ -3,6 +3,7 @@
 // TODO:更高级一点地，可以让相邻的路径相连成一条路径
 #include <queue>
 #include <fstream>
+#include <omp.h>
 #include "WholeCityFrequencyAnalysis.hpp"
 #include "GeographyCalc.hpp"
 using std::priority_queue; // 默认是大顶堆
@@ -14,8 +15,9 @@ extern const char *TAXI_MATCH_PATH;
 namespace WholeCityFrequencyAnalysis {
 list<RoadItem *> *frequency;
 int readInput(float minDistance, int itemNum) {
-    char fileName[40];
+    #pragma omp parallel for
     for (int taxiNo = 1; taxiNo <= 10357; ++taxiNo) {
+        char fileName[40];
         sprintf(fileName, "%s/taxi%d.txt", TAXI_MATCH_PATH, taxiNo);
         ifstream input(fileName);
         // 我们保证记录文件要么是格式正常的，要么不存在
@@ -81,14 +83,16 @@ int readInput(float minDistance, int itemNum) {
             number[j] = 0;
             int roadId;
             sscanf(number, "%d", &roadId);
-
-            if (nameTable[roadId] == nullptr) {
-                ++i; j = 0;
-                nameTable[roadId] = new char[32];
-                while (buffer[i] != 0) {
-                    nameTable[roadId][j++] = buffer[i++];
+            #pragma omp critical (wcfa1)
+            {
+                if (nameTable[roadId] == nullptr) {
+                    ++i; j = 0;
+                    nameTable[roadId] = new char[32];
+                    while (buffer[i] != 0) {
+                        nameTable[roadId][j++] = buffer[i++];
+                    }
+                    nameTable[roadId][j] = 0;
                 }
-                nameTable[roadId][j] = 0;
             }
             // cout << "Increase " << roadId <<',' <<  sourceLon <<',' << sourceLat  <<',' << destLon  <<',' << destLat;
             increaseFrequency(roadId, sourceLon, sourceLat, destLon, destLat);
@@ -144,19 +148,22 @@ int readInput(float minDistance, int itemNum) {
     delete[] frequency;
 }*/
 void increaseFrequency(short roadId, float sourceLon, float sourceLat, float destLon, float destLat) {
-    // 从 Source 到 Dest 还是从 Dest 到 Source 都算的
-    list<RoadItem *>::iterator i = frequency[roadId].begin();
-    while (i != frequency[roadId].cend()) {
-        if ( ((*i)->sourceLon == sourceLon && (*i)->sourceLat == sourceLat && (*i)->destLon == destLon && (*i)->destLat == destLat) || 
-           ((*i)->sourceLon == destLon && (*i)->sourceLat == destLat && (*i)->destLon == sourceLon && (*i)->destLat == sourceLat)) {
-            break;
+    #pragma omp critical (wcfa2)
+    {
+        // 从 Source 到 Dest 还是从 Dest 到 Source 都算的
+        list<RoadItem *>::iterator i = frequency[roadId].begin();
+        while (i != frequency[roadId].cend()) {
+            if ( ((*i)->sourceLon == sourceLon && (*i)->sourceLat == sourceLat && (*i)->destLon == destLon && (*i)->destLat == destLat) ||
+               ((*i)->sourceLon == destLon && (*i)->sourceLat == destLat && (*i)->destLon == sourceLon && (*i)->destLat == sourceLat)) {
+                break;
+            }
+            ++i;
         }
-        ++i;
-    }
-    if (i != frequency[roadId].cend()) {
-        ++((*i)->freq);
-    } else {
-        frequency[roadId].emplace_back(new RoadItem(roadId, sourceLon, sourceLat, destLon, destLat, 1));
+        if (i != frequency[roadId].cend()) {
+            ++((*i)->freq);
+        } else {
+            frequency[roadId].emplace_back(new RoadItem(roadId, sourceLon, sourceLat, destLon, destLat, 1));
+        }
     }
 }
 }

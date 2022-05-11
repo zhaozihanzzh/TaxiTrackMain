@@ -3,6 +3,7 @@
 // 找最快的通行时间，而不是平均速度最快的（目前很难找到足够样本）
 
 #include "TravelTimeAnalysis.hpp"
+#include <omp.h>
 
 extern char** nameTable;
 extern const char *TAXI_MATCH_PATH;
@@ -17,8 +18,9 @@ inline bool isInRectangle(float lefttopLon, float lefttopLat, float rightbottomL
 
 int readFileInput(float a1longitude, float a1latitude, float a2longitude, float a2latitude,
                    float b1longitude, float b1latitude, float b2longitude, float b2latitude, int interval) {
-    char fileName[40];
+    #pragma omp parallel for
     for (int taxiNo = 1; taxiNo <= 10357; ++taxiNo) {
+        char fileName[40];
         sprintf(fileName, "%s/taxi%d.txt", TAXI_MATCH_PATH, taxiNo);
         ifstream input(fileName);
         if (!input) {
@@ -102,14 +104,16 @@ int readFileInput(float a1longitude, float a1latitude, float a2longitude, float 
             number[j] = 0;
             int roadId;
             sscanf(number, "%d", &roadId);
-
-            if (nameTable[roadId] == nullptr) {
-                ++i; j = 0;
-                nameTable[roadId] = new char[32];
-                while (buffer[i] != 0) {
-                    nameTable[roadId][j++] = buffer[i++];
+            #pragma omp critical (tta1)
+            {
+                if (nameTable[roadId] == nullptr) {
+                    ++i; j = 0;
+                    nameTable[roadId] = new char[32];
+                    while (buffer[i] != 0) {
+                        nameTable[roadId][j++] = buffer[i++];
+                    }
+                    nameTable[roadId][j] = 0;
                 }
-                nameTable[roadId][j] = 0;
             }
 
             if (isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, candidateLon, candidateLat)) {
@@ -153,9 +157,12 @@ int readFileInput(float a1longitude, float a1latitude, float a2longitude, float 
                         }
                         hour -= currentStartHour;
                         day -= currentStartDay;
+                        bool isFastest = false;
+                        #pragma omp critical (tta2)
                         if (hour < fastestTimes[currentStartHour / interval].fastestHour || (hour == fastestTimes[currentStartHour / interval].fastestHour && (minute < fastestTimes[currentStartHour / interval].fastestMinute
                         || (minute == fastestTimes[currentStartHour / interval].fastestMinute && second < fastestTimes[currentStartHour / interval].fastestSecond)))) {
                             // cout << "Fastest changed from " << fastestDay << ' ' << fastestHour << ' ' << fastestMinute << ' ' << fastestSecond << " to " << day<< ' ' << hour<< ' ' <<minute << ' ' <<second <<'\n';
+                            isFastest = true;
                             fastestTimes[currentStartHour / interval].taxiNo = taxiNo; fastestTimes[currentStartHour / interval].fastestHour = hour; fastestTimes[currentStartHour / interval].fastestMinute = minute; fastestTimes[currentStartHour / interval].fastestSecond = second;
                             if (fastestRoads[currentStartHour / interval] != nullptr)
                                 for (RoadSegment * p : *fastestRoads[currentStartHour / interval]) {
@@ -164,8 +171,9 @@ int readFileInput(float a1longitude, float a1latitude, float a2longitude, float 
                             delete fastestRoads[currentStartHour / interval];
                             fastestRoads[currentStartHour / interval] = lastRoad;
                             lastRoad = new list<RoadSegment *>;
-                            continue;
+
                         }
+                        if (isFastest) continue;
                     }
                     // 不符合加入 fastestRoads 标准的就删去
                     for (RoadSegment * p : *lastRoad) {
