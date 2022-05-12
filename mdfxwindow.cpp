@@ -14,8 +14,9 @@ mdfxWindow::mdfxWindow(QWidget *parent) :
     QMainWindow(parent),
     ui(new Ui::mdfxWindow)
 {
-//    按键触发事件
     ui->setupUi(this);
+    //    按键触发事件
+    ui->lineEdit->setPlaceholderText(QString::fromLocal8Bit("必须大于0.1"));
     connect(ui->pushButton, &QPushButton::clicked, this, [ = ]()
     {
 //        读取输入数据
@@ -29,38 +30,107 @@ mdfxWindow::mdfxWindow(QWidget *parent) :
         float ch11 = ui->lineEditsec1->text().toFloat();
         float ch12 = ui->lineEditsec2->text().toFloat();
 
-        if(ch4 >= 0.1 && ch5 >= 2 && ch6 <= 8 && ch5 <= ch6)
+        if(ch4 >= 0.1 )
         {
             if(ch5 < ch6 && ch6 <= 8 && ch5 >= 2)//判断日期
             {
-                chaxun(ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12);
+                if(ch8 < 24 && ch7 >= 0 && ch7 < 24 && ch8 >= 0)
+                {
+                    if( ch10 < 60 && ch9 >= 0 && ch9 < 60 && ch10 >= 0)
+                    {
+                        if(ch12 < 60 && ch11 >= 0 && ch11 < 60 && ch12 >= 0)
+                        {
+                            chaxun( ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12);
+                        }
+                        else
+                        {
+                            //            报错
+                            QMessageBox::warning(this, QString::fromLocal8Bit("错误"), QString::fromLocal8Bit("秒有误，请重新输入。"));
+                        }
+                    }
+                    else
+                    {
+                        //            报错
+                        QMessageBox::warning(this, QString::fromLocal8Bit("错误"), QString::fromLocal8Bit("分钟有误，请重新输入。"));
+                    }
+                }
+                else
+                {
+                    //            报错
+                    QMessageBox::warning(this, QString::fromLocal8Bit("错误"), QString::fromLocal8Bit("小时有误，请重新输入。"));
+                }
+
             }
             else if(ch5 == ch6 && ch6 <= 8 && ch5 >= 2)
             {
                 if(ch7 < ch8 && ch8 < 24 && ch7 >= 0)//日期相同，比较小时
                 {
-                    chaxun(ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12);
+                    if( ch10 < 60 && ch9 >= 0 && ch9 < 60 && ch10 >= 0)
+                    {
+                        if(ch12 < 60 && ch11 >= 0 && ch11 < 60 && ch12 >= 0)
+                        {
+                            chaxun( ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12);
+                        }
+                        else
+                        {
+                            //            报错
+                            QMessageBox::warning(this, QString::fromLocal8Bit("错误"), QString::fromLocal8Bit("秒有误，请重新输入。"));
+                        }
+                    }
+                    else
+                    {
+                        //            报错
+                        QMessageBox::warning(this, QString::fromLocal8Bit("错误"), QString::fromLocal8Bit("分钟有误，请重新输入。"));
+                    }
                 }
                 else if(ch7 == ch8 && ch8 < 24 && ch7 >= 0)
                 {
                     if(ch9 < ch10 && ch10 < 60 && ch9 >= 0)//小时相同，比较分钟
                     {
-                        chaxun(ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12);
+                        if(ch12 < 60 && ch11 >= 0 && ch11 < 60 && ch12 >= 0)
+                        {
+                            chaxun( ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12);
+                        }
+                        else
+                        {
+                            //            报错
+                            QMessageBox::warning(this, QString::fromLocal8Bit("错误"), QString::fromLocal8Bit("秒有误，请重新输入。"));
+                        }
                     }
                     else if(ch9 == ch10 && ch10 < 60 && ch9 >= 0)
                     {
                         if(ch11 < ch12 && ch12 < 60 && ch11 >= 0)//分钟相同，比较秒
                         {
-                            chaxun(ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12);
+                            chaxun( ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12);
+                        }
+                        else
+                        {
+                            //            报错
+                            QMessageBox::warning(this, QString::fromLocal8Bit("错误"), QString::fromLocal8Bit("秒有误，请重新输入。"));
                         }
                     }
+                    else
+                    {
+                        //            报错
+                        QMessageBox::warning(this, QString::fromLocal8Bit("错误"), QString::fromLocal8Bit("分钟有误，请重新输入。"));
+                    }
                 }
+                else
+                {
+                    //            报错
+                    QMessageBox::warning(this, QString::fromLocal8Bit("错误"), QString::fromLocal8Bit("小时有误，请重新输入。"));
+                }
+            }
+            else
+            {
+                //            报错
+                QMessageBox::warning(this, QString::fromLocal8Bit("错误"), QString::fromLocal8Bit("日期有误，请重新输入。"));
             }
         }
         else
         {
 //            报错
-            QMessageBox::warning(this, QString::fromLocal8Bit("错误"), QString::fromLocal8Bit("日期有误，请重新输入。"));
+            QMessageBox::warning(this, QString::fromLocal8Bit("错误"), QString::fromLocal8Bit("网格大小有误，请重新输入。"));
         }
     });
 }
@@ -482,44 +552,30 @@ void mdfxWindow::chaxun(float wg, float day1, float day2, float hou1, float hou2
     int zsa, zsb;
     zsa = (int)(1.7 / wg);
     zsb = (int)(2.2 / wg);
-//    for(x = 0; x <= zsa; x++)
-//    {
-//        for(y = 0; y <= zsb; y++)
-//        {
-//            QString jg = QString("在第%1行第%2列的网格上有%3辆出租车").arg(x).arg(y).arg(shuju[x][y]);
-//            QMessageBox::information(this, "结果", jg);
-//        }
-//    }
-    QTableWidget *tableWidget = new QTableWidget(zsb, zsa); // 构造了一个QTableWidget的对象，并且设置为10行，5列
-    tableWidget->setWindowTitle(QString::fromLocal8Bit("车辆密度（经度和纬度）"));//车辆密度
-    tableWidget->resize(350, 200);  //设置表格
+    QTableWidget *tableWidget = new QTableWidget(zsb, zsa);
+    //设置表格标题
+    tableWidget->setWindowTitle(QString::fromLocal8Bit("车辆密度（经度和纬度）"));
+    tableWidget->resize(350, 200);
+    //设置行标题和列标题
     QStringList header;
     for(x = 0; x <= zsa; x++)
     {
         float qian = 115.7 + x * wg;
         float hou = 115.7 + (x + 1) * wg;
-        QString qx = QString("%1~%2").arg(qian).arg(hou);
+        QString qx = QString::fromLocal8Bit("%1~%2").arg(qian).arg(hou);
         char *t;
         QByteArray ta = qx.toLatin1();
         t = ta.data();
         header = header << t ;
     }
     tableWidget->setHorizontalHeaderLabels(header);
-//    tableWidget->setItem(0, 0, new QTableWidgetItem("Jan"));
-//    tableWidget->setItem(1, 0, new QTableWidgetItem("Feb"));
-//    tableWidget->setItem(2, 0, new QTableWidgetItem("Mar"));
-//    int f = 29;
-//    char x[20];
-//    itoa(f, x, 10);
-//    tableWidget->setItem(0, 1, new QTableWidgetItem("31"));
-//    tableWidget->setItem(1, 1, new QTableWidgetItem(x));
-//    tableWidget->setItem(2, 1, new QTableWidgetItem("Mar's month"));
+
     QStringList headerlie;
     for(y = 0; y <= zsb; y++)
     {
         float qian = 39.4 + y  * wg;
         float hou = 39.4 + (y + 1) * wg;
-        QString qx = QString("%1~%2").arg(qian).arg(hou);
+        QString qx = QString::fromLocal8Bit("%1~%2").arg(qian).arg(hou);
         char *t;
         QByteArray ta = qx.toLatin1();
         t = ta.data();
@@ -527,6 +583,7 @@ void mdfxWindow::chaxun(float wg, float day1, float day2, float hou1, float hou2
         headerlie = headerlie << t;
     }
     tableWidget->setVerticalHeaderLabels(headerlie);
+//    填入数据
     for(x = 0; x <= zsa ; x++)
     {
         for(y = 0; y <= zsb; y++)
@@ -536,6 +593,7 @@ void mdfxWindow::chaxun(float wg, float day1, float day2, float hou1, float hou2
             tableWidget->setItem(y, x, new QTableWidgetItem(xy));
         }
     }
+//    输出表格
     tableWidget->show();
 
 }

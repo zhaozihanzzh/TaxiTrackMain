@@ -19,17 +19,19 @@ dtWindow::dtWindow(QWidget *parent) :
     ui->setupUi(this);
     //加载网页
     ui->widget->load(QUrl::fromLocalFile("D:/QtDS/taxitrack/map1.html"));
+    ui->lineEdit->setPlaceholderText("taxi code");
 //    按键
     connect(ui->pushButton, &QPushButton::clicked, this, [ = ]()
     {
         QString che;
         //读取文本框输入字符
         che = ui->lineEdit->text();
-        //判断输入是否合法
+        // 判断输入是否合法(是否为0-10357之间的数)
         float ch = che.toFloat();
         int cb = che.toInt();
         if(ch >= 0 && ch <= 10357 && ch == cb)
         {
+            // 进入读取文件绘制轨迹程序
             loadFinished(ch);
         }
         else
@@ -56,11 +58,10 @@ void dtWindow::loadFinished(float d)
     QFileInfoList fileList;
     QDir dir(TAXI_LOG_PATH);
 
-
     if(d != 0)
     {
+        // 获取文件夹中名为“d.txt”的文件，并转为QFileInfo保存到fileList中
         QString wj = QString("%1.txt").arg(d);
-        //获取file文件夹中所有后缀名为“.txt”的文件，并转为QFileInfo保存到fileList中
         fileList = dir.entryInfoList(QStringList() << wj);
     }
     else
@@ -70,17 +71,19 @@ void dtWindow::loadFinished(float d)
             ui->widget->page()->runJavaScript("showAllTrack()");
             return;
         }
+        //加载所有轨迹文件
         fileList = dir.entryInfoList(QStringList() << "*.txt");
         QWebChannel *webChannel = new QWebChannel();
         collector = new PointCollector(ui->widget->page());
         webChannel->registerObject("collector", collector);
         ui->widget->page()->setWebChannel(webChannel);
     }
-    //遍历文件夹
+    // 遍历文件夹中的文件
     for(auto fileInfo : fileList)
     {
         QFile file(fileInfo.filePath());
         bool io = file.open(QFile::ReadOnly);
+        // 判断文件是否被打开
         if(io == false)
         {
             QMessageBox::warning(this, "error!", "file error");
@@ -88,16 +91,13 @@ void dtWindow::loadFinished(float d)
         }
         QTextStream ts(&file);
 //        遍历文件
-        //bool isFirstLine = true;
         double convertedLon, convertedLat;
-        //qDebug(file.fileName().toStdString().c_str());
         while (!ts.atEnd())
         {
 
             const std::string &array = ts.readLine().toStdString();
-
             int i = 0;
-//            获取出租车编号
+            // 跳过出租车编号和时间
             while (array.at(i) != ',')
             {
                 ++i;
@@ -114,7 +114,6 @@ void dtWindow::loadFinished(float d)
                 log[j++] = array.at(i++);
             }
             log[j] = 0;
-            //qDebug(log);
             ++i;
             j = 0;
             while (i < array.size())
@@ -123,21 +122,17 @@ void dtWindow::loadFinished(float d)
             }
             lat[j] = 0;
 
-
-            //qDebug(lat);
-//          向地图输出坐标
             float longitude, latitude;
             sscanf(log, "%f", &longitude);
             sscanf(lat, "%f", &latitude);
-
+            // 坐标转换（由gps坐标转为百度坐标）
             convertor.WGS84ToBD09(longitude, latitude, convertedLon, convertedLat);
+            // 经纬度判断，筛选出北京市内的坐标
             if (convertedLon < 115.7 || convertedLon > 117.4 || convertedLat < 39.4 || convertedLat > 41.6)
             {
                 continue;
             }
-            //QString command = QString::asprintf("addline(%f,%f,%f,%f)", convertedSourceLon, convertedSourceLat,convertedDestLon,convertedDestLat);
-            //ui->widget->page()->runJavaScript(command);
-            //ui->widget->page()->runJavaScript(QString::asprintf("addpoint(%f, %f)", convertedDestLon, convertedDestLat));
+            // 向地图中添加坐标
             if (d != 0)
             {
                 ui->widget->page()->runJavaScript(QString::asprintf("addPointInCollection(%f, %f)", convertedLon, convertedLat));
@@ -149,6 +144,7 @@ void dtWindow::loadFinished(float d)
         }
         file.close();
     }
+    // 显示轨迹
     if (d != 0)
     {
         ui->widget->page()->runJavaScript("showCollection()");
