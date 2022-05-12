@@ -47,9 +47,9 @@
 		}));
 	}
 
-	function addline(lon,lat) {
+	/*function addline(lon,lat) {
 		points.push(new BMap.Point(lon, lat));
-    }
+    }*/
 	// 添加一条折线，要尽量与上一次的折线连接起来以提升性能
 	function addline(sourceLon, sourceLat, destLon, destLat) {
 		if (linePoints.length == 0) {
@@ -142,8 +142,8 @@
 		map.clearOverlays();
 		map.removeEventListener("dragend", boundChanged);
 		map.removeEventListener("zoomend", boundChanged);
-		map.removeEventListener("dragstart", boundChanged);
-		map.removeEventListener("zoomstart", boundChanged);
+		map.removeEventListener("dragstart", beforeBoundChange);
+		map.removeEventListener("zoomstart", beforeBoundChange);
 	}
  
 </script>
