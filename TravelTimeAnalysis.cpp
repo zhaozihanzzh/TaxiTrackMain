@@ -119,7 +119,7 @@ int readFileInput(float a1longitude, float a1latitude, float a2longitude, float 
             if (isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, candidateLon, candidateLat)) {
                 currentStartDay = day; currentStartHour = hour; currentStartMinute = minute; currentStartSecond = second;
                 if (status == IN_START_RECT && isTheSameRoad) continue; // 直接不动（还没出去）
-                if (status == LEAVE_FROM_START_RECT || status == IN_START_RECT) {
+                if (status == LEAVE_FROM_START_RECT) {
                     // 上几段是没用的
                     for (RoadSegment * p : *lastRoad) {
                         delete p;

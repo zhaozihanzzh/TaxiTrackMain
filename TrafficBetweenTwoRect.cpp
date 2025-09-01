@@ -2,6 +2,7 @@
 // 关键：1. 不同时间段 2. 往来分离
 // 先读原始轨迹文件，得出往来的车辆的起始终止时间；再进行分析，可以只按小时统计，得出车流量随小时的分布；也可以让用户自己指定一个时间段
 #include "TrafficBetweenTwoRect.hpp"
+#include <omp.h>
 extern const char *TAXI_LOG_PATH;
 
 namespace TrafficBetweenTwoRect {
@@ -18,6 +19,7 @@ inline bool isInTimeInterval(short hour, short min, short sec, short startHour, 
 }
 int readFileInput(float a1longitude, float a1latitude, float a2longitude, float a2latitude, float b1longitude,
                    float b1latitude, float b2longitude, float b2latitude) {
+    #pragma omp parallel for
     for (int taxiNo = 1; taxiNo <= 10357; ++taxiNo) {
         char fileName[40];
         sprintf(fileName, "%s/%d.txt", TAXI_LOG_PATH, taxiNo);
@@ -74,6 +76,7 @@ int readFileInput(float a1longitude, float a1latitude, float a2longitude, float 
 
             if (isInRectangle(a1longitude, a1latitude, a2longitude, a2latitude, longitude, latitude)) {
                 if (isCome) {
+                    #pragma omp critical (tbtr1)
                     trafficList.emplace_back(currentStartDay, currentStartHour, currentStartMinute, currentStartSecond, day, hour, minute, second, false);
                     isCome = false;
                 }
@@ -81,6 +84,7 @@ int readFileInput(float a1longitude, float a1latitude, float a2longitude, float 
                 isLeave = true;
             } else if (isInRectangle(b1longitude, b1latitude, b2longitude, b2latitude, longitude, latitude)) {
                 if (isLeave) {
+                    #pragma omp critical (tbtr1)
                     trafficList.emplace_back(currentStartDay, currentStartHour, currentStartMinute, currentStartSecond, day, hour, minute, second, true);
                     isLeave = false;
                 }
